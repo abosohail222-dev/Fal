@@ -154,6 +154,19 @@ tr.over td{background:#ffe3e3!important}
 .emp .big{width:100%;padding:14px;font-size:1.1rem}
 .ck2{flex-direction:row!important;align-items:flex-start;gap:8px!important;background:#fff8e1;border:2px solid #f08c00;border-radius:12px;padding:10px}
 .ck2 input{width:auto!important;margin-top:4px}
+.top{padding:12px 20px;margin-bottom:12px;align-items:flex-start}.top .co{width:min(320px,100%);align-self:center}
+.topL{display:flex;flex-direction:column;gap:8px;align-items:flex-end;margin-inline-start:auto}
+.topL .tools{justify-content:flex-end}
+.tabs.intop{margin:0;justify-content:flex-end;gap:6px}
+.tabs.intop .tab{padding:6px 14px;font-size:.92rem;border-color:rgba(255,255,255,.55)}
+.tabs.intop .tab:not(.on):not(.homeb){color:#1f1f33;background:#fff}
+.tabs.intop .tab.homeb{padding:8px 20px!important}
+@media (max-width:860px){.topL{align-items:stretch;margin:0;width:100%}.topL .tools,.tabs.intop{justify-content:flex-start}}
+#savebar{position:fixed;inset-inline:0;bottom:14px;margin:auto;width:max-content;max-width:94vw;z-index:50;display:none;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#fff8e1;border:3px solid #f08c00;color:#5c3b00;border-radius:18px;padding:10px 16px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#savebar.on{display:flex}
+#savebar .sv{background:linear-gradient(135deg,#2f9e44,#087f5b);color:#fff;border:0;border-radius:12px;padding:10px 22px;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer}
+#savebar .ud{background:#fff;color:#c92a2a;border:2px solid #c92a2a;border-radius:12px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}
+#savebar .sv:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -206,8 +219,8 @@ function payroll(b,y,m){
 }
 const empRow=(e,i)=>({id:e.id,branch_id:BID[e.b]||null,name:e.n||'',title:e.t||null,hours:has(e.h)&&e.h!==''?+e.h:null,basic:has(e.bs)&&e.bs!==''?+e.bs:null,start_ym:e.s||null,end_ym:e.e||null,sort:i});
 async function flushEmp(){clearTimeout(window._emt);if(SBON&&S.empT&&!DEMO&&isAdm())await DB.saveEmps(EMPS().map(empRow))}
-function saveEmp(){if(DEMO)return;if(SBON){if(!isAdm())return;clearTimeout(window._emt);window._emt=setTimeout(()=>(S.empT?DB.saveEmps(EMPS().map(empRow)):DB.setSetting('employees',S.emp)).catch(e=>{msg='تعذّر حفظ الموظفين: '+((e&&e.message)||'');render()}),800)}else save()}
-function rmEmp(id){S.emp=EMPS().filter(z=>z.id!==id);if(SBON&&S.empT&&!DEMO)DB.delEmp(id).catch(e=>{msg='مقدرتش أحذف الموظف (غالباً ليه طلبات سلف). اكتب شهر نهاية العمل بدل الحذف.';doRefresh(true)})}
+function saveEmp(){if(DEMO)return;if(SBON){if(!isAdm())return;if(S.empT){save();return}clearTimeout(window._emt);window._emt=setTimeout(()=>DB.setSetting('employees',S.emp).catch(e=>{msg='تعذّر حفظ الموظفين: '+((e&&e.message)||'');render()}),800)}else save()}
+function rmEmp(id){S.emp=EMPS().filter(z=>z.id!==id);if(SBON&&S.empT&&!DEMO){EDEL.push(id);save()}}
 const OVER=v=>num(S.lim)>0&&Math.abs(v)>num(S.lim)+1e-9;
 const dres=d=>(num(d.net)-num(d.bud))+(num(d.cash)-num(d.act));
 const clkTxt=()=>{try{return new Date().toLocaleString('ar-EG-u-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})}catch(e){return new Date().toLocaleString()}};
@@ -226,7 +239,7 @@ function seed(){
    M.sal=[{n:'عمالة خارجية',a:Math.round(1500*sc)}];M.dep=Math.round(8000*sc);M.wb=Math.round(135*sc);M.wk=Math.round(250*sc)})});
 }
 function load(){try{const s=localStorage.getItem(LS);if(s){S=JSON.parse(s);if(S.items&&!S.bi){S.bi={};S.branches.forEach(b=>{S.bi[b]=S.items.map(i=>({...i}))});delete S.items}return}}catch(e){}seed()}
-function save(){if(DEMO)return;if(SBON){scheduleSync();return}try{localStorage.setItem(LS,JSON.stringify(S,(k,v)=>k[0]==='_'?undefined:v))}catch(e){}}
+function save(){if(DEMO)return;if(SBON){if(!RO){DIRTY=true;updSave()}return}try{localStorage.setItem(LS,JSON.stringify(S,(k,v)=>k[0]==='_'?undefined:v))}catch(e){}}
 function price(b,y,m,it){
  for(let k=0;k<12;k++){let mm=m-k,yy=y;while(mm<0){mm+=12;yy--}const M=S.mo[`${b}|${yy}|${mm}`];if(!M||!M.pur)continue;let q=0,a=0;M.pur.forEach(v=>v.lines.forEach(l=>{if(l.i===it.id){q+=num(l.q);a+=num(l.a)}}));if(q>0&&a>0)return a/q}
  return it.p;
@@ -729,13 +742,14 @@ async function decideReq(a,id){
  const note=(($('#rqn_'+id)||{}).value||'').trim(),act={rqOk:'approve',rqNo:'reject',rqCancel:'cancel'}[a],nm=empNm(r.emp_id);
  if(!confirm(act==='approve'?`موافقة على سلفة ${nm} بمبلغ ${money(num(r.amount))}؟\nهتتسجل في السلف وتتخصم من عهدة كاش ${rqB(r)} النهارده.`:act==='reject'?`رفض طلب ${nm}؟`:`إلغاء سلفة ${nm}؟${r.status==='approved'?'\nهتتشال من صفحة السلف ومن العهدة.':''}`))return;
  if(!SBON||DEMO){localDecide(r,act,note);save();msg='تم.';return render()}
- try{await syncNow();await DB.decide(id,act,note||null);msg=act==='approve'?`✔ اتوافق على سلفة ${nm} واتخصمت من العهدة.`:act==='reject'?`تم رفض طلب ${nm}.`:`تم إلغاء سلفة ${nm}.`;await doRefresh(true)}
+ if(DIRTY){msg='احفظ تعديلاتك الأول (زرار 💾 حفظ تحت) وبعدين وافق أو ارفض.';return render()}
+ try{await DB.decide(id,act,note||null);msg=act==='approve'?`✔ اتوافق على سلفة ${nm} واتخصمت من العهدة.`:act==='reject'?`تم رفض طلب ${nm}.`:`تم إلغاء سلفة ${nm}.`;await doRefresh(true)}
  catch(e){msg='تعذّر: '+((e&&e.message)||'');render()}
 }
 async function accSave(){
  const e=EMPS().find(z=>z.id===(accFor||{}).id);if(!e)return;const c=(($('#ac_c')||{}).value||'').trim().toLowerCase(),p=($('#ac_p')||{}).value||'';
  try{
-  if(accFor.mode==='new'){await flushEmp();const r=await DB.fn('admin-users',{action:'emp_account',emp_id:e.id,code:c,password:p});e.code=c;e.uid=r.id;msg=`✔ اتعمل دخول لـ ${e.n}: الكود «${c}» والباسورد اللي كتبته. ادّيهم للموظف، ويدخل من نفس رابط الداشبورد.`}
+  if(accFor.mode==='new'){if(DIRTY){msg='احفظ تعديلاتك الأول (زرار 💾 حفظ) وبعدين اعمل الدخول.';return render()}const r=await DB.fn('admin-users',{action:'emp_account',emp_id:e.id,code:c,password:p});e.code=c;e.uid=r.id;msg=`✔ اتعمل دخول لـ ${e.n}: الكود «${c}» والباسورد اللي كتبته. ادّيهم للموظف، ويدخل من نفس رابط الداشبورد.`}
   else{await DB.fn('admin-users',{action:'set_password',id:e.uid,password:p});msg=`✔ اتغيرت كلمة مرور ${e.n}.`}
   accFor=null}
  catch(err){msg='تعذّر: '+((err&&err.message)||'')}
@@ -773,15 +787,14 @@ const PAGES={map:pgMap,users:pgUsers,log:pgLog,home:pgHome,sales:pgSales,exp:pgE
 function build(){
  if(SBON){if(RECOV)return recUI();if(loading)return`<div class="card"><p>⏳ جارٍ التحميل…</p></div>`;if(!ME)return loginUI();if(!ME.role)return pendingUI();if(ME.role==='employee')return empUI();if(!S.branches.length)return`<div class="card"><p>لا توجد فروع مرتبطة بحسابك. تواصل مع المدير.</p>${HDR()}</div>`}
  const rv=i=>CALC(br,yr,i).rev;
- return`<header class="top"><input class="co" data-b="co" value="${esc(S.company)}" aria-label="اسم الشركة"${SBON&&ME.role!=='admin'?' readonly':''}><div class="tools"><span class="btn clk" id="clk">🕒 ${clkTxt()}</span><button class="btn" data-act="xlBak" title="تنزيل نسخة كاملة من البيانات">💾 نسخ احتياطي</button><button class="btn" data-act="xlAll" title="تصدير كل الأقسام Excel">📤 تسفير البيانات</button><button class="btn${pg==='home'?' on':''}" data-go="home">🏠 الرئيسية</button><select class="btn" data-b="yr" aria-label="السنة">${Array.from({length:12},(_,k)=>2024+k).map(y=>`<option value="${y}"${y===yr?' selected':''}>${y}</option>`).join('')}</select>${HDR()}</div></header>${DEMO?`<div class="demo"><span>👁 وضع المعاينة: بيانات تجريبية في المتصفح بس، ومفيش أي حاجة بتتحفظ على السيرفر.</span><button class="pick" data-act="exitDemo">خروج من المعاينة</button></div>`:''}
- <nav class="tabs">${S.branches.map((b,i)=>`<button class="tab${b===br?' on':''}" style="--c:${BCOL[i%6]}" data-br="${esc(b)}">${esc(b)}</button>`).join('')}${TABX()}<button class="tab homeb" data-go="home">🏠 الرئيسية</button></nav>
+ return`<header class="top"><input class="co" data-b="co" value="${esc(S.company)}" aria-label="اسم الشركة"${SBON&&ME.role!=='admin'?' readonly':''}><div class="topL"><div class="tools"><span class="btn clk" id="clk">🕒 ${clkTxt()}</span><button class="btn" data-act="xlBak" title="تنزيل نسخة كاملة من البيانات">💾 نسخ احتياطي</button><button class="btn" data-act="xlAll" title="تصدير كل الأقسام Excel">📤 تسفير البيانات</button><select class="btn" data-b="yr" aria-label="السنة">${Array.from({length:12},(_,k)=>2024+k).map(y=>`<option value="${y}"${y===yr?' selected':''}>${y}</option>`).join('')}</select>${HDR()}</div><nav class="tabs intop">${S.branches.map((b,i)=>`<button class="tab${b===br?' on':''}" style="--c:${BCOL[i%6]}" data-br="${esc(b)}">${esc(b)}</button>`).join('')}${TABX()}<button class="tab homeb" data-go="home">🏠 الرئيسية</button></nav></div></header>${DEMO?`<div class="demo"><span>👁 وضع المعاينة: بيانات تجريبية في المتصفح بس، ومفيش أي حاجة بتتحفظ على السيرفر.</span><button class="pick" data-act="exitDemo">خروج من المعاينة</button></div>`:''}
  <div class="lay"><aside class="side"><button class="homebig${pg==='home'?' on':''}" data-go="home">🏠 الرئيسية</button><h3 class="mh mh1">🛠 القوائم التشغيلية</h3><div class="sg">${NAVX().filter(x=>OPSN.includes(x[0])).map(([g,t,ic,c,sb])=>`<button class="sn${sb?' sub':''}${pg===g?' on':''}" style="--c:${c}" data-go="${g}"><span>${ic}</span>${t}${g==='advReq'&&pendN()?`<b class="bdg">${pendN()}</b>`:''}</button>`).join('')}</div><h3>📅 الشهور</h3><div class="sg sm">${AR.map((n,i)=>`<button class="mb${i===mi?' on':''}" style="--h:${i*30}" data-mo="${i}"><span>${n}</span><small>${V(rv(i)>0?kf(rv(i)):'—')}</small></button>`).join('')}</div></aside><main>${(perm(pg)==='h'?(pg='home',''):'')}${lockBar()}${pgView()?'<div class="lockbar on">👁 الصفحة دي عرض بس حسب صلاحياتك.</div>':''}${PAGES[pg]()}<p class="note">${esc(msg)||(SBON?'البيانات محفوظة على الخادم (Supabase). الإصدار: 29-11-2026 ✔ طلبات السلف أونلاين · دخول الموظفين':'البيانات تُحفظ في هذا المتصفح فقط. الأرقام الحالية تجريبية.')}</p>${diagTxt?`<pre class="alert" style="white-space:pre-wrap">${esc(diagTxt)}</pre>`:''}</main><aside class="side side2"><h3 class="mh mh2">📊 قوائم التحليل</h3><div class="sg">${NAVX().filter(x=>!OPSN.includes(x[0])).map(([g,t,ic,c,sb])=>`<button class="sn${sb?' sub':''}${pg===g?' on':''}" style="--c:${c}" data-go="${g}"><span>${ic}</span>${t}${g==='advReq'&&pendN()?`<b class="bdg">${pendN()}</b>`:''}</button>`).join('')}</div></aside></div>`;
 }
 const app=$('#root');
 let dq=[],draft=null;
 const THM=[['#5f3dc4','#e64980','#f0ecfb','#e2ddf2','#9fa5ad'],['#c2410c','#f59f00','#fdf0e6','#f1dccb','#b0a69c'],['#1864ab','#15aabf','#e7f1fb','#cfe0f1','#9aa7b4'],['#a61e4d','#f06595','#fbebf1','#efcfdb','#b1a2a8'],['#087f5b','#40c057','#e6f6ef','#cbe8dc','#9fb0a9'],['#a07400','#fab005','#fdf5df','#efe2b8','#b3ab98']];
 function applyTheme(){const i=(br===ALL||!S||!S.branches)?0:Math.max(0,S.branches.indexOf(br)),t=THM[i%THM.length],s=document.documentElement.style;s.setProperty('--accent',t[0]);s.setProperty('--accent2',t[1]);s.setProperty('--surface2',t[2]);s.setProperty('--line',t[3]);s.setProperty('--bg',t[4]);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t[0]}
-function render(){_c=0;applyTheme();app.innerHTML=build();if(!(SBON&&ME&&ME.role==='employee'))lockUI()}
+function render(){_c=0;applyTheme();app.innerHTML=build()+(SBON&&ME&&S&&ME.role!=='employee'&&!RO&&!DEMO?saveBarH():'');if(!(SBON&&ME&&ME.role==='employee'))lockUI()}
 function soft(){_c=0;const t=document.createElement('div');t.innerHTML=build();t.querySelectorAll('[data-c]').forEach(n=>{const l=app.querySelector(`[data-c="${n.dataset.c}"]`);if(!l)return;if(l.innerHTML!==n.innerHTML)l.innerHTML=n.innerHTML;const s=n.getAttribute('style');if(l.getAttribute('style')!==s){s?l.setAttribute('style',s):l.removeAttribute('style')}if(l.className!==n.className)l.className=n.className})}
 const today=()=>`${yr}-${String(mi+1).padStart(2,'0')}-`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -913,6 +926,8 @@ async function act(s){
  if(a0==='setNewPw')return doNewPw();
  if(a0==='logout')return doLogout();
  if(SBON&&ME&&ME.role==='employee'){if(a0==='refresh'){try{EMPH=await DB.empHome();msg=''}catch(e){msg='تعذّر التحديث'}return render()}if(a0==='empReq')return empSubmit();return}
+ if(a0==='saveAll')return saveAll();
+ if(a0==='undoAll')return undoAll();
  if(a0==='refresh')return doRefresh();
  if(a0==='addUser')return addUser();
  if(a0==='pw'){pwFor=s.split(':')[1];delFor=null;return render()}
@@ -924,7 +939,7 @@ async function act(s){
  if(a0==='xlUsers'&&ME&&ME.role==='admin')return xlm('المستخدمون',[['المستخدمون',rUsers()]],1);
  if(a0==='xlLog'&&ME&&ME.role==='admin')return xlm('سجل العمليات',[['السجل',rLog()]],1);
  if(a0==='xlMap')return xlm('ربط دفترة',[['ربط دفترة',rMap()]],1);
- if(a0==='demo'){if(SBON&&ME&&ME.role==='admin'&&!DEMO){try{await syncNow()}catch(e){}REAL={S,br};DEMO=true;seed();br=S.branches[0];ana=acm=cbm=null;draft=null;dq=[];msg=''}return render()}
+ if(a0==='demo'){if(SBON&&ME&&ME.role==='admin'&&!DEMO){if(DIRTY){msg='احفظ أو ارجع عن تعديلاتك الأول قبل المعاينة.';return render()}REAL={S,br};DEMO=true;seed();br=S.branches[0];ana=acm=cbm=null;draft=null;dq=[];msg=''}return render()}
  if(a0==='exitDemo'){if(DEMO){DEMO=false;S=REAL.S;br=REAL.br;REAL=null;ana=acm=cbm=null;draft=null;dq=[];msg=''}return render()}
  if(RO&&!/^(xl|view|rqF)/.test(a0))return;
  const[a,x]=s.split(':'),M=(br===ALL||!br)?null:mo(br,yr,mi);
@@ -1015,6 +1030,8 @@ async function act(s){
  save();render();
 }
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lg_p')doLogin()});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')&&SBON&&DIRTY){e.preventDefault();saveAll()}});
+window.addEventListener('beforeunload',e=>{if(SBON&&DIRTY){e.preventDefault();e.returnValue=''}});
 app.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){pg=g.dataset.go;msg='';if(SBON&&ME&&ME.role==='admin'){if(pg==='users')loadUsers();if(pg==='log')loadAud()}return render()}
  const m=e.target.closest('[data-mo]');if(m){mi=+m.dataset.mo;draft=null;dq=[];return render()}
@@ -1152,8 +1169,9 @@ function hydrate(r){
  S={company:'Fal Plus',cur:'ر.س',branches:[],bi:{},mo:{},dmap:{}};
  r.st.forEach(x=>{if(x.key==='company')S.company=x.value;if(x.key==='currency')S.cur=x.value;if(x.key==='diff_limit')S.lim=x.value;if(x.key==='adv_window'&&x.value&&typeof x.value==='object')S.advw=x.value;if(x.key==='cost_tol')S.ctol=x.value;if(x.key==='employees'&&Array.isArray(x.value))S.emp=x.value;if(x.key==='perms'&&x.value&&typeof x.value==='object')S.perms=x.value;if(x.key==='daftra_map'&&x.value&&typeof x.value==='object')S.dmap=x.value;if(x.key==='units'&&Array.isArray(x.value))S.units=x.value});
  r.br.forEach(b=>{BID[b.name]=b.id;BNAME[b.id]=b.name;S.branches.push(b.name);S.bi[b.name]=[]});
+ DIRTY=false;EDEL=[];
  if(Array.isArray(r.em)){S.empT=true;S.emp=r.em.map(x=>({id:x.id,n:x.name||'',t:x.title||'',h:x.hours??'',bs:x.basic??'',b:BNAME[x.branch_id]||'',s:x.start_ym||'',e:x.end_ym||'',code:x.code||'',uid:x.user_id||''}))}
- S.rq=Array.isArray(r.rq)?r.rq:[];
+ S.rq=Array.isArray(r.rq)?r.rq:[];SNAPE=JSON.stringify(S.emp||[]);
  r.it.forEach(x=>{const n=BNAME[x.branch_id];if(!n)return;S.bi[n]=x.items||[];VER['i|'+x.branch_id]=x.version;SNAP['i|'+x.branch_id]=JSON.stringify(S.bi[n])});
  r.mo.forEach(x=>{const n=BNAME[x.branch_id];if(!n)return;const k=`${n}|${x.y}|${x.m}`;S.mo[k]=x.data;mo(n,x.y,x.m);VER[k]=x.version;SNAP[k]=JSON.stringify(S.mo[k])});
  RO=ME.role==='owner';
@@ -1195,16 +1213,37 @@ async function doLogin(){
  catch(err){const st=err&&err.status,m=String((err&&err.message)||err||'');authErr=(st===400||st===401||/invalid login|credentials/i.test(m))?'البريد أو الكود أو كلمة المرور غير صحيحة.':(/rate|429|too many/i.test(m)||st===429)?'محاولات كثيرة. انتظر دقائق ثم أعد المحاولة.':'تعذّر الاتصال بالخادم. افتح اللوحة من رابط GitHub. (التفاصيل: '+m.slice(0,80)+')';render()}
 }
 async function doLogout(){
- try{await syncNow()}catch(e){}
+ if(DIRTY&&!confirm('عندك تعديلات لسه ماتحفظتش. تخرج من غير حفظ؟'))return;DIRTY=false;
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';msg='';authErr='';render();
 }
 async function doRefresh(quiet){
+ if(DIRTY&&!confirm('التحديث هيلغي التعديلات اللي لسه ماتحفظتش. تكمل؟'))return;
  if(DEMO){DEMO=false;REAL=null}
- try{await syncNow();hydrate(await DB.loadAll());if(!quiet)msg='تم تحديث البيانات من السيرفر.'}catch(e){msg='تعذّر التحديث: '+((e&&e.message)||'')}
+ try{hydrate(await DB.loadAll());if(!quiet)msg='تم تحديث البيانات من السيرفر.'}catch(e){msg='تعذّر التحديث: '+((e&&e.message)||'')}
  if(!draft)render();
 }
-function scheduleSync(){if(RO||!SBON||DEMO)return;syncMsg='⏳ جارٍ الحفظ…';updSync();clearTimeout(syncT);syncT=setTimeout(syncNow,700)}
+function scheduleSync(){save()}
+let DIRTY=false,SNAPE=null,EDEL=[],saving=false;
+const saveBarH=()=>`<div id="savebar"${DIRTY&&!saving?' class="on"':''}><span>✏ عندك تعديلات لسه ماتحفظتش</span><button class="sv" data-act="saveAll">💾 حفظ</button><button class="ud" data-act="undoAll">↩ تراجع عن التعديلات</button></div>`;
+function updSave(){const e=document.getElementById('savebar');if(e)e.classList.toggle('on',DIRTY&&!saving);const st=document.getElementById('syncst');if(st&&!RO)st.textContent=DIRTY?'● تعديلات غير محفوظة':syncMsg}
+async function saveAll(){
+ if(!SBON||RO||DEMO||saving)return;saving=true;syncMsg='⏳ جارٍ الحفظ…';updSave();updSync();
+ let ok=true;
+ try{
+  if(S.empT&&isAdm()){for(const id of EDEL){try{await DB.delEmp(id)}catch(e){ok=false;msg='مقدرتش أحذف موظف (غالباً ليه طلبات سلف). اكتب «نهاية العمل» بدل الحذف.'}}EDEL=[];await DB.saveEmps(EMPS().map(empRow));SNAPE=JSON.stringify(EMPS())}
+  await syncNow();if(/⚠/.test(syncMsg))ok=false;
+ }catch(e){ok=false;syncMsg='⚠ تعذّر الحفظ: '+((e&&e.message)||e)}
+ saving=false;if(ok){DIRTY=false;syncMsg='✔ تم الحفظ';if(!msg)msg='✔ تم حفظ التعديلات.'}
+ render();
+}
+function undoAll(){
+ if(!DIRTY||!confirm('ترجّع كل التعديلات اللي ماتحفظتش لآخر حفظ؟'))return;
+ for(const k of Object.keys(S.mo)){if(SNAP[k]!==undefined)S.mo[k]=JSON.parse(SNAP[k]);else delete S.mo[k]}
+ for(const b of S.branches){const id=BID[b],ik='i|'+id;if(SNAP[ik]!==undefined)S.bi[b]=JSON.parse(SNAP[ik]);else S.bi[b]=[]}
+ if(SNAPE!==null)S.emp=JSON.parse(SNAPE);EDEL=[];editEmp=null;accFor=null;draft=null;
+ DIRTY=false;msg='↩ رجعت لآخر حفظ.';render();
+}
 function updSync(){const e=document.getElementById('syncst');if(e)e.textContent=syncMsg}
 async function conflictReload(b,k){
  const id=BID[b];
@@ -1230,10 +1269,10 @@ async function syncNow(){
    const v=await DB.saveMonth(id,+y,+m,JSON.parse(js),VER[k]||0);
    if(v===null||v===undefined){conf=true;await conflictReload(b,k);continue}
    VER[k]=v;SNAP[k]=js}
-  syncMsg=conf?'⚠ تعارض':'✔ تم الحفظ';
+  syncMsg=conf?'⚠ تعارض: فيه حد عدّل نفس الشهر، واتحمّلت نسخته':'✔ تم الحفظ';
  }catch(e){syncMsg='⚠ تعذّر الحفظ: '+((e&&e.message)||e)}
  syncing=false;updSync();
- if(again){again=false;scheduleSync()}
+ if(again){again=false;await syncNow()}
 }
 async function diagSB(){
  const L=['الاتصال بالسيرفر: '+(ME?'متصل بحساب '+ME.email+' ('+ROLEN[ME.role]+')':'غير متصل')];
@@ -1252,7 +1291,7 @@ function lockUI(){
  root.querySelectorAll('input[type=file]').forEach(f=>{(f.closest('label')||f).remove()});
  root.querySelectorAll('.wr').forEach(el=>el.remove());
 }
-const HDR=()=>SBON&&ME?`<span class="btn" id="syncst">${esc(RO?'عرض فقط':syncMsg)}</span><button class="btn" data-act="refresh" title="تحديث">🔄</button>${ME.role==='admin'&&!DEMO?'<button class="btn" data-act="demo" title="عرض بيانات تجريبية بدون حفظ">👁 معاينة تجريبية</button>':''}<span class="btn">${esc(ME.full_name||ME.email)} · ${ROLEN[ME.role]}</span><button class="btn" data-act="logout">خروج</button>`:`<button class="btn" data-act="seed">بيانات تجريبية</button><button class="btn" data-act="clear">مسح البيانات</button>`;
+const HDR=()=>SBON&&ME?`${RO?'<span class="btn">عرض فقط</span>':`<span class="btn" id="syncst">${esc(DIRTY?'● تعديلات غير محفوظة':syncMsg||'✔ محفوظ')}</span>`}<button class="btn" data-act="refresh" title="تحديث">🔄</button>${ME.role==='admin'&&!DEMO?'<button class="btn" data-act="demo" title="عرض بيانات تجريبية بدون حفظ">👁 معاينة تجريبية</button>':''}<span class="btn">${esc(ME.full_name||ME.email)} · ${ROLEN[ME.role]}</span><button class="btn" data-act="logout">خروج</button>`:`<button class="btn" data-act="seed">بيانات تجريبية</button><button class="btn" data-act="clear">مسح البيانات</button>`;
 function TABX(){
  const allB=(!SBON||ME.role!=='manager')?`<button class="tab${br===ALL?' on':''}" style="--c:#7a4f2e" data-br="${ALL}">كل الفروع</button>`:'';
  const addB=(!SBON||ME.role==='admin')?(showAdd?`<input class="nb" id="nb" placeholder="اسم الفرع الجديد"><button class="pick" data-act="okBr">حفظ</button>`:`<button class="tab add" data-act="showAdd">＋ إضافة فرع</button>`):'';
