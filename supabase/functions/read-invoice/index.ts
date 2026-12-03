@@ -25,13 +25,11 @@ Deno.serve(async (req) => {
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
     const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const svc = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const caller = createClient(url, anon, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
     const { data: u } = await caller.auth.getUser();
     if (!u?.user) return json({ error: 'غير مصرّح' }, 401);
-    const admin = createClient(url, svc);
-    const { data: me } = await admin.from('profiles').select('role').eq('id', u.user.id).single();
-    if (!me || !['admin', 'manager'].includes(me.role)) return json({ error: 'قراءة الفواتير للمدير ومسؤول الفرع بس' }, 403);
+    const { data: role } = await caller.rpc('my_role');
+    if (!['admin', 'manager'].includes(String(role))) return json({ error: 'قراءة الفواتير للمدير ومسؤول الفرع بس' }, 403);
 
     const b = await req.json();
     const prompt = PROMPT[String(b.kind ?? '')];
