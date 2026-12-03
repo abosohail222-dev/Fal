@@ -39,6 +39,7 @@ Deno.serve(async (req) => {
     const mime = String(b.mime || 'application/pdf');
     const data = String(b.data || '');
     if (!data) return json({ error: 'الملف فاضي' }, 400);
+    if (data.length > 9_000_000) return json({ error: 'الملف كبير جداً (الحد حوالي 6 ميجابايت)' }, 413);
     if (!/^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/.test(mime)) return json({ error: 'نوع الملف مش مدعوم. ارفع صورة أو PDF.' }, 400);
 
     const key = Deno.env.get('GEMINI_API_KEY');

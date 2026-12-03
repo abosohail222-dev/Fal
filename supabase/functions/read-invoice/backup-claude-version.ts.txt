@@ -1,0 +1,54 @@
+// نسخة احتياطية من دالة read-invoice القديمة (بتستخدم Claude ومفتاح ANTHROPIC_API_KEY) — 2026-12-03
+// للرجوع لها: الصق المحتوى ده مكان index.ts واعمل Deploy.
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+const json = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+
+const RULES = `أعد كائن JSON صالحاً واحداً فقط بلا أي شرح أو علامات markdown. حوّل كل الأرقام (حتى الهندية ٠١٢٣) إلى أرقام غربية. لا تخمّن: إن لم يظهر رقم ضع null. التاريخ بصيغة YYYY-MM-DD.`;
+const MULTI = `مهم: قد يحتوي الملف على عدة فواتير منفصلة (حتى في صفحة واحدة، أو فواتير متتالية من نفس المورد). أعد عنصراً مستقلاً لكل فاتورة بحسب رقمها، ولا تدمج فاتورتين، ولا تكتفِ بالأولى، ولا تكرر الفاتورة نفسها. الفاتورة الممتدة على عدة صفحات عنصر واحد. ضع "complete":false إن لم تظهر بداية الفاتورة أو إجمالياتها النهائية ضمن الصفحات المرسلة، وإلا true.`;
+const PROMPT: Record<string, string> = {
+  exp: `أنت تقرأ فواتير مصروفات (عربية أو إنجليزية، ضريبة القيمة المضافة غالباً 15%).\n${MULTI}\nالشكل المطلوب (القيم للتوضيح فقط):\n{"invoices":[{"date":"2026-10-12","invoice_no":"INV-1001","supplier":"اسم البائع","total_incl_tax":1150.00,"total_tax":150.00,"total_excl_tax":1000.00,"complete":true}]}\nحيث total_incl_tax هو الإجمالي النهائي المستحق شاملاً الضريبة.\n${RULES}`,
+  pur: `أنت تقرأ فواتير مشتريات لكافيه (عربية أو إنجليزية، ضريبة القيمة المضافة غالباً 15%). استخرج كل بنود كل فاتورة كما هي دون دمج أو إضافة، وتجاهل صفوف المجاميع والخصم العام.\n${MULTI}\nالشكل المطلوب (القيم للتوضيح فقط):\n{"invoices":[{"date":"2026-10-12","invoice_no":"INV-1001","supplier":"اسم المورد","total_incl_tax":3220.00,"total_tax":420.00,"total_excl_tax":2800.00,"complete":true,"lines":[{"name":"بن برازيلي","qty":10,"unit":"كجم","net":1800.00,"tax":null,"total":null}]}]}\nحيث net مبلغ البند قبل الضريبة، وtax ضريبة البند إن ظهرت، وtotal إجمالي البند شاملاً الضريبة إن ظهر، وإلا null.\n${RULES}`,
+};
+const MODEL = 'claude-sonnet-5-5';
+const MAX_B64 = 9_000_000;
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  try {
+    const url = Deno.env.get('SUPABASE_URL')!;
+    const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const key = Deno.env.get('ANTHROPIC_API_KEY');
+    if (!key) return json({ error: 'لم يُضبط مفتاح ANTHROPIC_API_KEY في أسرار الدالة' }, 500);
+    const caller = createClient(url, anon, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
+    const { data: u } = await caller.auth.getUser();
+    if (!u?.user) return json({ error: 'غير مصرّح' }, 401);
+    const { data: role } = await caller.rpc('my_role');
+    if (!['admin', 'manager'].includes(role as string)) return json({ error: 'غير مسموح لك بقراءة الفواتير' }, 403);
+    const { kind, mime, data } = await req.json();
+    if (!PROMPT[kind]) return json({ error: 'نوع غير معروف' }, 400);
+    if (typeof data !== 'string' || data.length > MAX_B64) return json({ error: 'الملف كبير جداً (الحد حوالي 6 ميجابايت)' }, 413);
+    const isPdf = mime === 'application/pdf';
+    const okImg = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!isPdf && !okImg.includes(mime)) return json({ error: 'نوع الملف غير مدعوم' }, 400);
+    const part = isPdf
+      ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } }
+      : { type: 'image', source: { type: 'base64', media_type: mime, data } };
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: MODEL, max_tokens: 16000, messages: [{ role: 'user', content: [part, { type: 'text', text: PROMPT[kind] }] }] }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return json({ error: j?.error?.message ?? r.statusText, status: r.status }, 502);
+    const text = (j.content ?? []).map((c: { text?: string }) => c.text ?? '').join('');
+    return json({ text });
+  } catch (e) {
+    return json({ error: String((e as Error).message ?? e) }, 500);
+  }
+});
