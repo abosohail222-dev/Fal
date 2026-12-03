@@ -18,8 +18,9 @@ const PROMPT: Record<string,string>={
   pur:`أنت تقرأ فواتير مشتريات لكافيه (عربية أو إنجليزية، ضريبة القيمة المضافة غالباً 15%). استخرج كل بنود كل فاتورة كما هي دون دمج أو إضافة، وتجاهل صفوف المجاميع والخصم العام.\n${MULTI}\nالشكل المطلوب (القيم للتوضيح فقط):\n{"invoices":[{"date":"2026-10-12","invoice_no":"INV-1001","supplier":"اسم المورد","total_incl_tax":3220.00,"total_tax":420.00,"total_excl_tax":2800.00,"complete":true,"lines":[{"name":"بن برازيلي","qty":10,"unit":"كجم","net":1800.00,"tax":null,"total":null}]}]}\nحيث net مبلغ البند قبل الضريبة، وtax ضريبة البند إن ظهرت، وtotal إجمالي البند شاملاً الضريبة إن ظهر، وإلا null.\n${RULES}`
 };
 
-const MODELS = [...new Set([Deno.env.get('GEMINI_MODEL'), 'gemini-2.5-flash', 'gemini-flash-latest'].filter(Boolean) as string[])];
-const TIMEOUT_MS = 50_000;
+const MODELS = [...new Set([Deno.env.get('GEMINI_MODEL'), 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash'].filter(Boolean) as string[])];
+const DEADLINE_MS = 130_000; // حد Supabase 150 ثانية
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -48,43 +49,48 @@ Deno.serve(async (req) => {
       contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data } }, { text: prompt }] }],
       generationConfig: { temperature: 0, responseMimeType: 'application/json' } as Record<string, unknown>,
     };
-    let last = '';
-    let timedOut = false;
+    const t0 = Date.now();
+    const seen: string[] = [];
+    let busy = false, quota = false;
     for (const model of MODELS) {
-      // نقفل وضع التفكير في موديلات 2.5 علشان الرد يبقى سريع
       const gc = { ...body.generationConfig } as Record<string, unknown>;
-      if (model.startsWith('gemini-2.5')) gc.thinkingConfig = { thinkingBudget: 0 };
-      const ac = new AbortController();
-      const tm = setTimeout(() => ac.abort(), TIMEOUT_MS);
-      let r: Response, t: string;
-      try {
-        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({ ...body, generationConfig: gc }),
-          signal: ac.signal,
-        });
-        t = await r.text();
-      } catch (e) {
-        clearTimeout(tm);
-        if ((e as Error).name === 'AbortError') { timedOut = true; last = `${model}: timeout`; continue; }
-        throw e;
+      if (model.startsWith('gemini-2.5')) gc.thinkingConfig = { thinkingBudget: 0 }; // أسرع
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const left = DEADLINE_MS - (Date.now() - t0);
+        if (left < 12_000) break;
+        const ac = new AbortController();
+        const tm = setTimeout(() => ac.abort(), Math.min(45_000, left));
+        let st = 0, t = '';
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify({ ...body, generationConfig: gc }),
+            signal: ac.signal,
+          });
+          st = r.status; t = await r.text();
+        } catch (e) {
+          if ((e as Error).name !== 'AbortError') throw e;
+          st = -1; // timeout
+        } finally { clearTimeout(tm); }
+        seen.push(`${model}:${st === -1 ? 'timeout' : st}`);
+        if (st >= 200 && st < 300) {
+          let j: any = {};
+          try { j = JSON.parse(t); } catch { /* */ }
+          const text = (j?.candidates?.[0]?.content?.parts ?? []).map((p: any) => p?.text ?? '').join('').trim();
+          if (text) return json({ text, model });
+          break; // رد فاضي: جرّب الموديل اللي بعده
+        }
+        if (st === 401 || st === 403) return json({ error: 'مفتاح Gemini مش شغال (' + st + '). اعمل مفتاح جديد من Google AI Studio.' }, 502);
+        if (st === 429) { quota = true; break; }
+        if (st === 503 || st === 500 || st === 504 || st === -1) { busy = true; if (attempt === 0) { await sleep(2000); continue; } break; }
+        break; // 404 أو غيره: الموديل اللي بعده
       }
-      clearTimeout(tm);
-      if (r.ok) {
-        let j: any = {};
-        try { j = JSON.parse(t); } catch { /* */ }
-        const text = (j?.candidates?.[0]?.content?.parts ?? []).map((p: any) => p?.text ?? '').join('').trim();
-        if (!text) return json({ error: 'Gemini مارجّعش بيانات من الفاتورة. جرّب صورة أوضح.' }, 502);
-        return json({ text, model });
-      }
-      if (r.status === 429) return json({ error: 'الحد المجاني لقراءة الفواتير خلص مؤقتاً. جرّب بعد شوية أو بكرة، أو اكتب الفاتورة يدوي.' }, 429);
-      if (r.status === 401 || r.status === 403) return json({ error: 'مفتاح Gemini مش شغال (' + r.status + '). اعمل مفتاح جديد من Google AI Studio.' }, 502);
-      last = `${model}: ${r.status} ${t.slice(0, 200)}`;
-      if (r.status !== 404) break; // try the next model name only when this one doesn't exist
     }
-    if (timedOut && last.endsWith('timeout')) return json({ error: 'Gemini اتأخر في الرد (أكتر من 50 ثانية). جرّب تاني بعد شوية، أو ارفع صورة أوضح/صفحات أقل.' }, 504);
-    return json({ error: 'تعذّرت قراءة الفاتورة: ' + last }, 502);
+    console.log('read-invoice attempts', seen.join(' | '));
+    if (busy) return json({ error: 'خدمة Gemini عليها ضغط دلوقتي. جرّب تاني بعد دقايق.' }, 503);
+    if (quota) return json({ error: 'الحد المجاني لقراءة الفواتير خلص مؤقتاً. جرّب بعد شوية أو بكرة، أو اكتب الفاتورة يدوي.' }, 429);
+    return json({ error: 'تعذّرت قراءة الفاتورة (' + seen.join('، ') + ').' }, 502);
   } catch (e) {
     return json({ error: String((e as Error).message ?? e) }, 500);
   }
