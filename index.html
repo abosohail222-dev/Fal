@@ -1729,7 +1729,7 @@ function TABX(){
  return allB+addB;
 }
 const MAPN=['map','ربط دفترة','🔗','#0b7285'];
-const PDEF={manager:{sal:'h',cmpb:'h',map:'h',cf:'h',bank:'h',post:'h'},owner:{post:'h'}};
+const PDEF={manager:{cmpb:'h',map:'h',cf:'h',bank:'h',post:'h'},owner:{post:'h'}};
 function perm(g){if(!SBON||!ME||ME.role==='admin'||g==='home'||g==='users'||g==='log')return'e';const r=ME.role,P=((S.perms||{})[r]||{})[g]||PDEF[r]&&PDEF[r][g]||(r==='owner'?'v':'e');return r==='owner'&&P==='e'?'v':P}
 const NAVX=()=>{if(!SBON||!ME)return[...NAV,MAPN];if(ME.role==='admin')return[...NAV,MAPN,['users','المستخدمون والصلاحيات','👤','#364fc7'],['log','سجل العمليات','🕵️','#495057']];return[...NAV,MAPN].filter(x=>perm(x[0])!=='h')};
 const pgView=()=>!RO&&perm(pg)==='v';
