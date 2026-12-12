@@ -19,8 +19,9 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
-    const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const svc = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const keys = (n: string) => { try { return JSON.parse(Deno.env.get(n) ?? '{}')?.default as string | undefined; } catch { return undefined; } };
+    const anon = keys('SUPABASE_PUBLISHABLE_KEYS') || Deno.env.get('SUPABASE_ANON_KEY')!;
+    const svc = keys('SUPABASE_SECRET_KEYS') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const authz = req.headers.get('Authorization') ?? '';
 
     // 1) من المتصل؟
@@ -29,9 +30,11 @@ Deno.serve(async (req) => {
     if (!u?.user) return json({ error: 'غير مصرّح' }, 401);
 
     // 2) هل هو مدير؟ (نقرأ دوره من قاعدة البيانات، لا من الطلب)
-    const admin = createClient(url, svc);
-    const { data: me } = await admin.from('profiles').select('role,email').eq('id', u.user.id).single();
-    if (me?.role !== 'admin') return json({ error: 'هذه العملية للمدير فقط' }, 403);
+    const admin = createClient(url, svc, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: role, error: re } = await caller.rpc('my_role');
+    if (re) return json({ error: 'تعذّر التحقق من الصلاحية: ' + re.message }, 500);
+    if (role !== 'admin') return json({ error: 'هذه العملية للمدير فقط' }, 403);
+    const me = { email: u.user.email ?? '' };
 
     const b = await req.json();
     const log = (action: string, detail: unknown, branch_id: string | null = null) =>
