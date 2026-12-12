@@ -1369,6 +1369,7 @@ async function act(s){
  if(a0==='zIn'||a0==='zOut'||a0==='z0'){ZM=a0==='z0'?1:Math.min(1.6,Math.max(.5,+(ZM+(a0==='zIn'?.1:-.1)).toFixed(2)));applyZoom();return render()}
  if(a0==='hrT'){HROPEN=!(HROPEN||HRS.includes(pg));return render()}
  if(a0==='saveAll')return saveAll();
+ if(a0==='resetAll')return resetAll();
  if(a0==='undoAll')return undoAll();
  if(a0==='refresh')return doRefresh();
  if(a0==='addUser')return addUser();
@@ -1834,7 +1835,22 @@ function pgMap(){
  const rows=DMAP.map(([k,n])=>`<tr><td style="text-align:start;font-weight:700">${n}</td><td>${IN(`dm:${k}:c`,(D[k]||{}).c||'','text')}</td><td>${IN(`dm:${k}:n`,(D[k]||{}).n||((ECATS.find(c=>'cat_'+c[0]===k)||[])[2])||'','text')}</td></tr>`).join('');
  return ph('🔗 ربط دفترة (الحسابات الآلية)',btn('xlMap','⬇ Excel')+' ')+`<div class="card"><p class="hint">اكتب لكل بند الحساب في شجرة حسابات دفترة الذي تُرحَّل عليه القيود تلقائياً عند طلب الترحيل. رقم الحساب كما يظهر في دفترة، والاسم للتوضيح. لا يُكتب أي مفتاح أو كلمة مرور هنا. المكتمل: <b>${done}</b> من ${DMAP.length}.</p>${TB(TH('البند')+TH('رقم الحساب في دفترة')+TH('اسم الحساب'),rows)}</div>`;
 }
-function pgUsers(){return pgUsers0()+(ME&&ME.role==='admin'?permCard():'')}
+function pgUsers(){return pgUsers0()+(ME&&ME.role==='admin'?permCard()+resetCard():'')}
+const resetCard=()=>`<div class="card" style="border:3px solid #e03131"><h3>🧹 تصفير البيانات (لبدء الشغل الحقيقي)</h3><p class="hint">بيمسح في كل الفروع: المبيعات وكشوف التوصيل، المصروفات والمدفوعات البنكية، فواتير المخزون والجرد والهدر والطلبيات، المسيرات والإضافي والخصومات والسلف وطلبات السلف، وعلامات الترحيل وقفل الشهور. <b>بيفضل:</b> الموظفين، الأصناف والأسعار، المستخدمين والصلاحيات، والإعدادات وربط دفترة. قبل المسح بتتنزّل نسخة احتياطية كاملة على جهازك. المسح مالوش رجوع غير من النسخة دي، ومش بيمسح حاجة من دفترة.</p><button class="del" style="font-size:1.05rem;padding:10px 20px" data-act="resetAll">🧹 تصفير البيانات</button></div>`;
+async function resetAll(){
+ if(!SBON||!ME||ME.role!=='admin'||DEMO)return;
+ const w=prompt('تصفير كل بيانات الشهور في الفرعين؟\nاكتب كلمة: تصفير  للتأكيد');
+ if((w||'').trim()!=='تصفير'){toast('اتلغى التصفير، ومفيش حاجة اتمسحت.',true);return}
+ try{
+  let rq=[];try{rq=await DB.reqs()||[]}catch(e){}
+  const d=new Date(),o={app:'Fal Plus',ver:1,kind:'before-reset',at:d.toISOString(),by:ME.email,company:S.company,cur:S.cur,lim:S.lim,branches:S.branches,items:S.bi,months:S.mo,dmap:S.dmap||{},units:S.units||[],employees:S.emp||[],ctol:S.ctol,advance_requests:rq};
+  const blob=new Blob([JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v)],{type:'application/json'}),fn=`${S.company} - نسخة قبل التصفير - ${d.toISOString().slice(0,10)}.json`;
+  const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000);
+  const{data,error}=await DB.c.rpc('reset_data');if(error)throw error;
+  DIRTY=false;await doRefresh(true);
+  msg=`✔ تم التصفير: اتمسحت بيانات ${data&&data.months||0} شهر و${data&&data.advance_requests||0} طلب سلفة. النسخة الاحتياطية اتنزلت باسم: ${fn}`;toast('✔ تم تصفير البيانات، وابدأ الشغل الحقيقي.',true);render();
+ }catch(e){msg='تعذّر التصفير: '+((e&&e.message)||'');toast('⚠ '+msg,false);render()}
+}
 function pgUsers0(){
  if(!ME||ME.role!=='admin')return ph('👤 المستخدمون')+`<div class="card"><p class="hint">هذه الصفحة للمدير فقط.</p></div>`;
  const bro=S.branches.map(b=>[BID[b],b]),rn=Object.entries(ROLEN);
