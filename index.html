@@ -180,6 +180,7 @@ tr.over td{background:#ffe3e3!important}
 @media (max-width:860px){.topL{align-items:stretch;margin:0;width:100%}.topL .tools,.tabs.intop{justify-content:flex-start}}
 #savebar{position:fixed;inset-inline:0;bottom:14px;margin:auto;width:max-content;max-width:94vw;z-index:50;display:none;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#fff8e1;border:3px solid #f08c00;color:#5c3b00;border-radius:18px;padding:10px 16px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 #savebar.on{display:flex}
+#toast{position:fixed;top:16px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;z-index:60;display:none;padding:12px 22px;border-radius:16px;font-weight:900;font-size:1.05rem;box-shadow:0 8px 24px rgba(0,0,0,.25)}#toast.ok{background:#d3f9d8;color:#0b5d2a;border:3px solid #2f9e44}#toast.bad{background:#ffe3e3;color:#a61e1e;border:3px solid #e03131}
 #savebar .sv{background:linear-gradient(135deg,#2f9e44,#087f5b);color:#fff;border:0;border-radius:12px;padding:10px 22px;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer}
 #savebar .ud{background:#fff;color:#c92a2a;border:2px solid #c92a2a;border-radius:12px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}
 #savebar .sv:disabled{opacity:.6}
@@ -1838,10 +1839,11 @@ function pgUsers0(){
  const pwRow=pwFor?`<div class="card" style="border:3px solid #364fc7"><h3>🔑 كلمة مرور جديدة لـ ${esc(((USERS||[]).find(u=>u.id===pwFor)||{}).email||'')}</h3><div class="fm"><input id="pw_v" type="text" placeholder="8 أحرف على الأقل" style="width:240px"><button class="pick" data-act="okPw">حفظ</button><button class="back" data-act="cancelU">إلغاء</button></div></div>`:'';
  return ph('👤 المستخدمون والصلاحيات',btn('xlUsers','⬇ Excel')+' ')+`<div class="card"><h3>➕ إضافة مستخدم</h3><div class="fm"><label>الاسم<input id="nu_n" type="text"></label><label>البريد الإلكتروني<input id="nu_e" type="email" style="width:210px"></label><label>كلمة المرور (8 أحرف+)<input id="nu_p" type="text" style="width:170px"></label><label>الدور<select id="nu_r">${rn.map(([k,n])=>`<option value="${k}"${k==='manager'?' selected':''}>${n}</option>`).join('')}</select></label><label>الفرع (لمسؤول الفرع)<select id="nu_b">${bro.map(([i,n])=>`<option value="${i}">${esc(n)}</option>`).join('')}</select></label>${btn('addUser','＋ إضافة')}</div><p class="hint">مسؤول الفرع يرى ويعدّل فرعه فقط. المالك يرى كل الفروع والصفحات بدون تعديل. المدير له كل الصلاحيات. أعطِ المستخدم بريده وكلمة مروره، وسيدخل من نفس الرابط.</p></div>${pwRow}<div class="card"><h3>المستخدمون الحاليون</h3>${USERS?TB(TH('المستخدم')+TH('الدور','a')+TH('الفرع','b')+TH(''),rows||'<tr><td colspan="4">لا يوجد.</td></tr>'):'<p class="hint">⏳ جارٍ التحميل…</p>'}<p class="hint">يمكنك تغيير الدور أو الفرع مباشرة من القوائم، ويسري فوراً.</p></div>`;
 }
+function toast(t,ok){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.className=ok?'ok':'bad';e.textContent=t;e.style.display='block';clearTimeout(window._tst);window._tst=setTimeout(()=>{e.style.display='none'},6000)}
 async function addUser(){
  const g=id=>($('#'+id)||{}).value||'',role=g('nu_r'),body={action:'create',full_name:g('nu_n').trim(),email:g('nu_e').trim(),password:g('nu_p'),role,branch_id:role==='manager'?g('nu_b'):null};
- if(!body.email||!body.password){msg='أدخل البريد وكلمة المرور.';return render()}
- try{await DB.fn('admin-users',body);msg='تمت إضافة المستخدم '+body.email+'.';USERS=await DB.listUsers()}catch(e){msg='تعذّرت الإضافة: '+((e&&e.message)||'')}
+ if(!body.email||!body.password){msg='أدخل البريد وكلمة المرور.';toast('⚠ '+msg,false);return render()}
+ try{await DB.fn('admin-users',body);msg='✔ تمت إضافة المستخدم '+body.email+'، ويقدر يدخل على طول.';toast(msg,true);USERS=await DB.listUsers()}catch(e){msg='تعذّرت الإضافة: '+((e&&e.message)||'');toast('⚠ '+msg,false)}
  render();
 }
 async function okPw(){
