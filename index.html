@@ -688,7 +688,7 @@ function pgBank(){
  const M=mo(br,yr,mi),L=M.bp||[],ed=!RO&&!pgView()&&!isLocked(),c=calc1(br,yr,mi);
  const opt=v=>BPACC.map(([k,n])=>`<option value="${k}"${v===k?' selected':''}>${k} — ${n}</option>`).join('');
  const form=ed?`<div class="card" style="border-top:6px solid #1971c2"><h3>＋ إضافة مدفوعات بنكية</h3><div class="fm"><label>الحساب في دفترة <select id="bp_acc" data-bpacc>${opt(bpAcc)}</select></label></div><div class="fm"><label class="pick">⬆ رفع فاتورة (تُقرأ تلقائياً)<input type="file" accept="application/pdf,image/*" data-bpf multiple hidden></label> <label class="pick">📷 تصوير فاتورة<input type="file" accept="image/*" capture="environment" data-bpf hidden></label> ${btn('bpAdd','＋ سطر يدوي (بدون فاتورة)')}</div><p class="hint">اختار الحساب الأول، وبعدين ارفع الفاتورة أو ضيف سطر يدوي. الصور بتتحول PDF تلقائي. كل سطر بيدخل قائمة الدخل تحت «مدفوعات بنكية» بحسابه، وبيظهر في التدفقات النقدية كمدفوع من البنك. فاتورة عمولات البنك آخر الشهر ارفعها هنا على حساب «عمولات بنكية».</p></div>`:'';
- const rows=L.map((x,i)=>{const tot=num(x.tot),tx=x.hi?num(x.tax):0;return`<tr${x._busy?' style="opacity:.6"':''}><td>${ed?IN(`bp:${i}:d`,x.d,'date'):esc(x.d)}</td><td>${ed?IN(`bp:${i}:n`,x.n,'text'):esc(x.n||'')}${x._err?`<div class="warnc">${esc(x._err)}</div>`:''}${x._busy?'<small>⏳ جارٍ القراءة…</small>':''}</td><td>${ed?`<select data-b="bp:${i}:acc">${opt(x.acc)}</select>`:esc(bpName(x.acc))}</td><td>${ed?`<select data-b="bp:${i}:hi"><option value="1"${x.hi?' selected':''}>بفاتورة ضريبية</option><option value="0"${x.hi?'':' selected'}>بدون فاتورة</option></select>`:(x.hi?'بفاتورة':'بدون فاتورة')}</td><td>${ed?IN(`bp:${i}:tot`,x.tot):money(tot)}</td><td>${x.hi?(ed?IN(`bp:${i}:tax`,x.tax):money(tx)):'—'}</td><td id="bpx_${i}">${money(tot-tx)}</td><td style="white-space:nowrap">${x.f?`<button class="pick" data-act="viewF:${x.f}">📎</button>`:''}${ed?` <label class="ck" title="${x.f?'تغيير المرفق':'إرفاق ملف'}">${x.f?'🔁':'📎＋'}<input type="file" accept="application/pdf,image/*" data-bpatt="${i}" multiple hidden></label> <button class="del" data-act="bpDel:${i}">🗑</button>`:''}${x.dft?' <span class="tag">✔ اترحّل</span>':''}</td></tr>`}).join('');
+ const rows=L.map((x,i)=>{const tot=num(x.tot),tx=x.hi?num(x.tax):0;return`<tr${x._busy?' style="opacity:.6"':''}><td>${ed?IN(`bp:${i}:d`,x.d,'date'):esc(x.d)}</td><td>${ed?IN(`bp:${i}:n`,x.n,'text'):esc(x.n||'')}${x._err?`<div class="warnc">${esc(x._err)}</div>`:''}${x._busy?'<small>⏳ جارٍ القراءة… <b class="prog"></b> <span class="step"></span></small>':''}</td><td>${ed?`<select data-b="bp:${i}:acc">${opt(x.acc)}</select>`:esc(bpName(x.acc))}</td><td>${ed?`<select data-b="bp:${i}:hi"><option value="1"${x.hi?' selected':''}>بفاتورة ضريبية</option><option value="0"${x.hi?'':' selected'}>بدون فاتورة</option></select>`:(x.hi?'بفاتورة':'بدون فاتورة')}</td><td>${ed?IN(`bp:${i}:tot`,x.tot):money(tot)}</td><td>${x.hi?(ed?IN(`bp:${i}:tax`,x.tax):money(tx)):'—'}</td><td id="bpx_${i}">${money(tot-tx)}</td><td style="white-space:nowrap">${x.f?`<button class="pick" data-act="viewF:${x.f}">📎</button>`:''}${ed?` <label class="ck" title="${x.f?'تغيير المرفق':'إرفاق ملف'}">${x.f?'🔁':'📎＋'}<input type="file" accept="application/pdf,image/*" data-bpatt="${i}" multiple hidden></label> <button class="del" data-act="bpDel:${i}">🗑</button>`:''}${x.dft?' <span class="tag">✔ اترحّل</span>':''}</td></tr>`}).join('');
  const sum=Object.keys(c.bp).filter(k=>c.bp[k]).sort().map(k=>`<tr><td>${esc(bpName(k))}</td><td>${money(c.bp[k])}</td></tr>`).join('');
  return ph(`🏦 مدفوعات بنكية: ${AR[mi]} ${yr}`,V(money(c.bpT),'neg')+' '+btn('xlBank','⬇ Excel')+' '+btn('zipBank','⬇ تنزيل المرفقات')+' ')+form+`<div class="card"><h3>📋 مدفوعات ${esc(br)} — ${AR[mi]} ${yr}</h3>${L.length?TB(TH('التاريخ')+TH('البيان')+TH('الحساب')+TH('النوع')+TH('الإجمالي شامل الضريبة','e')+TH('الضريبة','d')+TH('بدون الضريبة','b')+TH(''),rows,`<tfoot><tr><td colspan="4">الإجمالي</td><td>${V(money(c.bpT))}</td><td>${V(money(c.bpTax))}</td><td>${V(money(c.bpT-c.bpTax))}</td><td></td></tr></tfoot>`):'<p class="hint">مفيش مدفوعات بنكية مسجلة للشهر ده.</p>'}</div>${sum?`<div class="card"><h3>📊 حسب الحساب</h3>${TB(TH('الحساب')+TH('الإجمالي','e'),sum)}</div>`:''}`;
 }
@@ -1066,8 +1066,8 @@ function scanHomo(src,dst){// يحسب تحويل من نقاط dst (المست�
 }
 async function scanProcess(img,q){
  const dd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let W=Math.max(dd(q[0],q[1]),dd(q[3],q[2])),H=Math.max(dd(q[0],q[3]),dd(q[1],q[2]));
- const sc=Math.min(1,2000/Math.max(W,H));W=Math.max(50,Math.round(W*sc));H=Math.max(50,Math.round(H*sc));
- const W0=img.naturalWidth,H0=img.naturalHeight,ks=Math.min(1,3200/Math.max(W0,H0)),sw=Math.round(W0*ks),sh=Math.round(H0*ks);
+ const sc=Math.min(1,1600/Math.max(W,H));W=Math.max(50,Math.round(W*sc));H=Math.max(50,Math.round(H*sc));
+ const W0=img.naturalWidth,H0=img.naturalHeight,ks=Math.min(1,2400/Math.max(W0,H0)),sw=Math.round(W0*ks),sh=Math.round(H0*ks);
  const cv=document.createElement('canvas');cv.width=sw;cv.height=sh;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,sw,sh);
  const D=cx.getImageData(0,0,sw,sh).data;
  // قص بسيط لجوه علشان مايفضلش خط من الخلفية على الحواف
@@ -1125,10 +1125,10 @@ function scanFlow(file){return new Promise(async resolve=>{
 })}
 
 
-const READJ=new Map();const rdKey=f=>f?`${f.name}|${f.size}`:'';
+const fileOf=i=>{const f=i._f||(i.files&&i.files[0]);i._f=null;return f};const READJ=new Map();const rdKey=f=>f?`${f.name}|${f.size}`:'';
 async function toPdfInput(i){
  const fs=[...(i.files||[])];if(!fs.length)return;
- const setF=f=>{try{const dt=new DataTransfer();dt.items.add(f);i.files=dt.files}catch(e){}};
+ const setF=f=>{i._f=f;try{const dt=new DataTransfer();dt.items.add(f);i.files=dt.files}catch(e){}};
  if(fs.length===1&&isImgF(fs[0])){const r=await scanFlow(fs[0]);if(!r){try{i.value=''}catch(e){}return false}if(r!==fs[0]){if(r._read)READJ.set(rdKey(r),r._read);setF(r);return true}}
  if(fs.every(isImgF)){try{const base=(fs[0].name||'فاتورة').replace(/\.[^.]+$/,'')||'فاتورة';setF(await imgsToPdf(fs,base+'.pdf'))}catch(e){if(fs.length>1)setF(fs[0])}}
  else if(fs.length>1)setF(fs.find(f=>!isImgF(f))||fs[0]);
@@ -1436,8 +1436,9 @@ async function fnRead(file,kind){
  const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(file)});
  const mime=file.type||'application/pdf';
  if(b64.length>9e6)throw{code:'api_413',message:'الملف كبير (الحد حوالي 6 ميجابايت). صغّر الصورة أو قسّم الملف.'};
- setStep('إرسال الملف للقراءة على السيرفر…');
- const r=await DB.fn('read-invoice',{kind,mime,data:b64});
+ setStep(`إرسال الملف للقراءة (${Math.round(b64.length*0.75/1024)} ك.ب)…`);
+ const r=await Promise.race([DB.fn('read-invoice',{kind,mime,data:b64}),new Promise((_,no)=>setTimeout(()=>no({code:'fn',message:'القراءة اتأخرت أكتر من دقيقة ونص. اتأكد من النت وجرّب تاني.'}),90000))]);
+ setStep('استلمت النتيجة…');
  return{list:normRes(parseJson(r.text||'')),warn:'',pages:0};
 }
 async function aiRead(file,kind){
@@ -1635,7 +1636,7 @@ async function act(s){
  else if(a==='dlOk'){if(DLP&&dlApply(M))DLP=null}
  else if(a==='dlDel'){if(M.dd&&M.dd[x]){delete M.dd[x];msg='حُذف كشف الشركة لهذا الشهر وعاد الإيراد للإدخال اليومي.'}}
  else if(a==='addCost'){
-  const t=$('#cf_t').value,d=$('#cf_d').value,tot=num($('#cf_a').value),f=$('#cf_f').files[0];
+  const t=$('#cf_t').value,d=$('#cf_d').value,tot=num($('#cf_a').value),f=($('#cf_f')._f||$('#cf_f').files[0]);
   if(!d||!(tot>0)){msg='أدخل التاريخ والمبلغ شامل الضريبة.';return render()}
   let fid=null;if(f){fid='f'+uid();try{await FS.put(fid,f)}catch(e){fid=null}}
   M.pur.push({id:uid(),cost:true,d,no:$('#cf_n').value.trim(),sup:$('#cf_s').value.trim(),t,tax:num($('#cf_x').value),total:+tot.toFixed(2),f:fid,fn:f?f.name:'',lines:[]});
@@ -1737,7 +1738,7 @@ app.addEventListener('change',async e=>{
  if(i.dataset.cd!==undefined){if(i.tagName==='SELECT'||i.type==='date')render();return}
  if(i.dataset.cdf!==undefined){const[id,tag]=i.dataset.cdf.split('|'),r=(S.cd||[]).find(z=>z.id===id),fs=[...(i.files||[])];i.value='';if(!r||!fs.length)return;toast('⏳ جارٍ رفع المرفق…',true);window._cdFocus=id;try{if(fs.length>1&&fs.every(isImgF)){await cdPut(r,await imgsToPdf(fs,(fs[0].name||'مرفق').replace(/\.[^.]+$/,'')+'.pdf'),tag)}else{for(const f of fs)await cdPut(r,isImgF(f)?await imgsToPdf([f],(f.name||'صورة').replace(/\.[^.]+$/,'')+'.pdf'):f,tag)}toast('✔ اترفع المرفق. اكتب بيانه في الخانة اللي جنبه.',true)}catch(err){toast('⚠ تعذّر رفع المرفق: '+((err&&err.message)||''),false)}render();setTimeout(cdFocusNew,50);return}
  if(i.dataset.b&&/^d:\d+:(cash|act|net|bud)$/.test(i.dataset.b)&&pg==='sales'){render();return}
- if(i.type==='file'&&(i.dataset.bpf!==undefined||i.dataset.bpatt!==undefined||i.dataset.pur!==undefined||i.dataset.up!==undefined||i.dataset.att!==undefined||i.id==='cf_f'||i.id==='cf_c')){if(await toPdfInput(i)===false)return;if(i.id==='cf_c'){const t=$('#cf_f');if(t&&i.files[0]){try{const dt=new DataTransfer();dt.items.add(i.files[0]);t.files=dt.files;msg='📷 الصورة اتحولت لـ PDF وجاهزة. كمّل البيانات واضغط تسجيل.';soft()}catch(e){}}return}if(i.id==='cf_f')return}
+ if(i.type==='file'&&(i.dataset.bpf!==undefined||i.dataset.bpatt!==undefined||i.dataset.pur!==undefined||i.dataset.up!==undefined||i.dataset.att!==undefined||i.id==='cf_f'||i.id==='cf_c')){if(await toPdfInput(i)===false)return;if(i.id==='cf_c'){const t=$('#cf_f'),cf=fileOf(i);if(t&&cf){t._f=cf;try{const dt=new DataTransfer();dt.items.add(cf);t.files=dt.files;msg='📷 الصورة اتحولت لـ PDF وجاهزة. كمّل البيانات واضغط تسجيل.';soft()}catch(e){}}return}if(i.id==='cf_f')return}
  if(i.dataset.u!==undefined)return userChange(i);
  if(i.dataset.af!==undefined){if(i.dataset.af==='u')audU=i.value;else audB=i.value;render();return}
  if(i.dataset.aem!==undefined){const n=+i.dataset.aem;aem=i.checked?[...new Set([...aem,n])]:aem.filter(x=>x!==n);render();return}
@@ -1754,7 +1755,7 @@ app.addEventListener('change',async e=>{
  const M=(br===ALL||!br)?null:mo(br,yr,mi);
  if(i.dataset.dls!==undefined){const f=i.files[0];i.value='';if(!f||!M||!DL.some(x=>x[0]===i.dataset.dls))return;try{if(!window.XLSX)throw{message:'تعذّر تحميل مكتبة Excel.'};DLP=dlParse(XLSX.read(await f.arrayBuffer(),{type:'array'}),f.name);const was=DLP.k;DLP.k=i.dataset.dls;if(was==='kt'&&DLP.k!=='kt'&&!DLP.est)DLP.type+=' ⚠ التنسيق يطابق كشف كيتا، تأكد أنك رفعته على الشركة الصحيحة';msg=''}catch(err){DLP=null;msg='تعذرت قراءة الملف: '+((err&&err.message)||'')}render();return}
  if(i.dataset.pur!==undefined){
-  const f=i.files[0];i.value='';if(!f||!M)return;
+  const f=fileOf(i);i.value='';if(!f||!M)return;
   const t=i.dataset.pur||'bean';
   const d0=draft={st:'reading',t,fn:f.name,src:{f,id:null},no:'',d:'',sup:'',total:0,tax:0,lines:[],note:'',err:'',pos:1,cnt:1};dq=[];diagTxt='';render();startProg();
   try{
@@ -1767,9 +1768,9 @@ app.addEventListener('change',async e=>{
   }catch(err){stopProg();if(draft!==d0)return;Object.assign(d0,{st:'ready',d:today()+'01',lines:[{n:'',q:1,u:'',a:0}],err:errMsg(err)+' يمكنك إدخال البنود يدوياً.'})}
   render();return;
  }
- if(i.dataset.bpf!==undefined||i.dataset.bpatt!==undefined){const f=i.files[0];i.value='';if(!f||!M||isLocked()||pgView())return;M.bp=M.bp||[];let v;if(i.dataset.bpf!==undefined){v={id:'bp'+uid(),d:today()+'01',n:'',acc:bpAcc,hi:1,tot:0,tax:0};M.bp.push(v)}else v=M.bp[+i.dataset.bpatt];if(!v)return;return bpRead(f,M,v)}
+ if(i.dataset.bpf!==undefined||i.dataset.bpatt!==undefined){const f=fileOf(i);i.value='';if(!f||!M||isLocked()||pgView())return;M.bp=M.bp||[];let v;if(i.dataset.bpf!==undefined){v={id:'bp'+uid(),d:today()+'01',n:'',acc:bpAcc,hi:1,tot:0,tax:0};M.bp.push(v)}else v=M.bp[+i.dataset.bpatt];if(!v)return;return bpRead(f,M,v)}
  if(i.dataset.att!==undefined||i.dataset.up!==undefined){
-  const f=i.files[0];let v;if(i.dataset.up!==undefined){const ct=($('#upc')||{}).value||'food';i.value='';if(!f||!M)return;v={d:today()+'01',no:'',sup:'',t:ct,hi:true,tot:0,tax:0};M.inv.push(v)}else{i.value='';if(!f||!M)return;v=M.inv[+i.dataset.att]}if(!v)return;
+  const f=fileOf(i);let v;if(i.dataset.up!==undefined){const ct=($('#upc')||{}).value||'food';i.value='';if(!f||!M)return;v={d:today()+'01',no:'',sup:'',t:ct,hi:true,tot:0,tax:0};M.inv.push(v)}else{i.value='';if(!f||!M)return;v=M.inv[+i.dataset.att]}if(!v)return;
   v._busy=true;v._err='';msg='';diagTxt='';render();startProg();
   const src={f,id:null};let res=null;
   try{res=await aiRead(f,'exp');stopProg()}catch(err){stopProg();v._err=errMsg(err)+' أدخل البيانات يدوياً.'}
@@ -1882,7 +1883,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v41',at:'2026-12-13T18:02:58Z'};let NEWV=null;
+const APPV={v:'v42',at:'2026-12-13T18:12:47Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 const verTxt=()=>NEWV?`🆕 فيه تحديث جديد (${NEWV.v}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 آخر تحديث للداشبورد: ${agoTxt(APPV.at)} · ${APPV.v}`);
 async function chkVer(){if(APPV.at.startsWith('__')||!navigator.onLine)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.at&&Date.parse(j.at)>Date.parse(APPV.at)){const was=!!NEWV;NEWV=j;const v=document.getElementById('verb');if(v){v.textContent=verTxt();v.classList.add('newv')}if(!was)toast(`🆕 نزل تحديث جديد للداشبورد (${j.v}) — دوس على الزرار الأخضر فوق عشان تحمّله`,true)}}catch(e){}}
