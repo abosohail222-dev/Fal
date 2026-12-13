@@ -186,6 +186,7 @@ tr.over td{background:#ffe3e3!important}
 @media (max-width:860px){.topL{align-items:stretch;margin:0;width:100%}.topL .tools,.tabs.intop{justify-content:flex-start}}
 #savebar{position:fixed;inset-inline:0;bottom:14px;margin:auto;width:max-content;max-width:94vw;z-index:50;display:none;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#fff8e1;border:3px solid #f08c00;color:#5c3b00;border-radius:18px;padding:10px 16px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 #savebar.on{display:flex}
+@keyframes rfspin{to{transform:rotate(360deg)}}.btn.busy{pointer-events:none;opacity:.75}.btn.busy::before{content:'';display:inline-block;width:14px;height:14px;border:3px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:rfspin .7s linear infinite;margin-inline-end:6px;vertical-align:-2px}
 #toast{position:fixed;top:16px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;z-index:60;display:none;padding:12px 22px;border-radius:16px;font-weight:900;font-size:1.05rem;box-shadow:0 8px 24px rgba(0,0,0,.25)}#toast.ok{background:#d3f9d8;color:#0b5d2a;border:3px solid #2f9e44}#toast.bad{background:#ffe3e3;color:#a61e1e;border:3px solid #e03131}
 #savebar .sv{background:linear-gradient(135deg,#2f9e44,#087f5b);color:#fff;border:0;border-radius:12px;padding:10px 22px;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer}
 #savebar .ud{background:#fff;color:#c92a2a;border:2px solid #c92a2a;border-radius:12px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}
@@ -1761,11 +1762,17 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
+let RFBUSY=false;
 async function doRefresh(quiet){
+ if(RFBUSY)return;
  if(DIRTY&&!confirm('التحديث هيلغي التعديلات اللي لسه ماتحفظتش. تكمل؟'))return;
  if(DEMO){DEMO=false;REAL=null}
- try{hydrate(await DB.loadAll());if(!quiet)msg='تم تحديث البيانات من السيرفر.'}catch(e){msg='تعذّر التحديث: '+((e&&e.message)||'')}
+ const bs=quiet?[]:[...document.querySelectorAll('[data-act="refresh"]')];RFBUSY=true;bs.forEach(b=>b.classList.add('busy'));
+ const t0=Date.now();let ok=true;
+ try{const r=await DB.loadAll();if(!quiet&&Date.now()-t0<700)await new Promise(z=>setTimeout(z,700-(Date.now()-t0)));hydrate(r)}catch(e){ok=false;msg='تعذّر التحديث: '+((e&&e.message)||'')}
+ RFBUSY=false;bs.forEach(b=>b.classList.remove('busy'));
  if(!draft)render();
+ if(!quiet){const tm=new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'});ok?toast(`✔ اتحدّثت البيانات من السيرفر — ${tm}`,true):toast('⚠ '+msg,false)}
 }
 function scheduleSync(){save()}
 let DIRTY=false,SNAPE=null,EDEL=[],saving=false;
@@ -1838,7 +1845,7 @@ function lockUI(){
 let ZM=1;try{ZM=+(localStorage.getItem('fal_zoom')||1)||1}catch(e){}
 const applyZoom=()=>{document.body.style.zoom=ZM;document.documentElement.classList.toggle('zfull',ZM<1);try{localStorage.setItem('fal_zoom',ZM)}catch(e){}};
 const ZB=()=>`<button class="btn" data-act="zOut" title="تصغير الشاشة">🔍−</button><button class="btn" data-act="z0" title="الحجم الطبيعي">${Math.round(ZM*100)}%</button><button class="btn" data-act="zIn" title="تكبير الشاشة">🔍+</button>`;
-const HDR=()=>ZB()+(SBON&&ME?`${RO?'<span class="btn">عرض فقط</span>':`<span class="btn" id="syncst">${esc(DIRTY?'● تعديلات غير محفوظة':syncMsg||'✔ محفوظ')}</span>`}<button class="btn" data-act="refresh" title="تحديث">🔄</button><span class="btn">${esc(ME.full_name||ME.email)} · ${ROLEN[ME.role]}</span><button class="btn" data-act="logout">خروج</button>`:`<button class="btn" data-act="seed">بيانات تجريبية</button><button class="btn" data-act="clear">مسح البيانات</button>`);
+const HDR=()=>ZB()+(SBON&&ME?`${RO?'<span class="btn">عرض فقط</span>':`<span class="btn" id="syncst">${esc(DIRTY?'● تعديلات غير محفوظة':syncMsg||'✔ محفوظ')}</span>`}<button class="btn" data-act="refresh" title="هات آخر بيانات من السيرفر">🔄 تحديث</button><span class="btn">${esc(ME.full_name||ME.email)} · ${ROLEN[ME.role]}</span><button class="btn" data-act="logout">خروج</button>`:`<button class="btn" data-act="seed">بيانات تجريبية</button><button class="btn" data-act="clear">مسح البيانات</button>`);
 function TABX(){
  const allB=(!SBON||ME.role!=='manager')?`<button class="tab${br===ALL?' on':''}" style="--c:#7a4f2e" data-br="${ALL}">كل الفروع</button>`:'';
  const addB=(!SBON||ME.role==='admin')?(showAdd?`<input class="nb" id="nb" placeholder="اسم الفرع الجديد"><button class="pick" data-act="okBr">حفظ</button>`:`<button class="tab add" data-act="showAdd">＋ إضافة فرع</button>`):'';
