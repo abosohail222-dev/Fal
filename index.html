@@ -2142,11 +2142,14 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v48',at:'2026-12-14T21:50:35Z'};let NEWV=null;
+const APPV={v:'v49',at:'2026-12-14T21:54:14Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
-const verTxt=()=>NEWV?`🆕 فيه تحديث جديد (${NEWV.v}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 آخر تحديث للداشبورد: ${agoTxt(APPV.at)} · ${APPV.v}`);
-async function chkVer(){if(APPV.at.startsWith('__')||!navigator.onLine)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.at&&Date.parse(j.at)>Date.parse(APPV.at)){const was=!!NEWV;NEWV=j;const v=document.getElementById('verb');if(v){v.textContent=verTxt();v.classList.add('newv')}if(!was)toast(`🆕 نزل تحديث جديد للداشبورد (${j.v}) — دوس على الزرار الأخضر فوق عشان تحمّله`,true)}}catch(e){}}
-async function appUpd(){if(!NEWV){toast(`✔ إنت شغال على آخر نسخة (${APPV.v})، اتحدّثت ${agoTxt(APPV.at)}.`,true);return chkVer()}if(DIRTY&&!confirm('فيه تعديلات لسه ماتحفظتش. احفظها الأول، ولا تكمل وتضيع؟'))return;try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}const rg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(rg)await rg.update()}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)}
+let VCHK=0,VBUSY=false;
+const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
+function verPaint(){const v=document.getElementById('verb');if(!v)return;v.textContent=verTxt();v.classList.toggle('newv',!!NEWV);v.title=(NEWV?'فيه نسخة أحدث، دوس عشان تحمّلها':'النسخة اللي شغالة عندك، دوس عشان تدوّر على تحديث')+(VCHK?' · آخر فحص '+new Date(VCHK).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):'')}
+async function chkVer(auto){if(APPV.at.startsWith('__')||!navigator.onLine)return false;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});VCHK=Date.now();if(!r.ok)return false;const j=await r.json();if(j&&j.at&&Date.parse(j.at)>Date.parse(APPV.at)){const was=!!NEWV;NEWV=j;verPaint();let lt='';try{lt=sessionStorage.getItem('updTry')||''}catch(e){}const tried=lt.split('|')[0]===j.v&&Date.now()-(+lt.split('|')[1]||0)<180000;
+if(auto&&!tried&&!DIRTY&&!document.querySelector('.drafted')){toast(`🆕 بيتحمّل تحديث ${j.v}…`,true);setTimeout(()=>appUpd(true),900);return true}if(!was)toast(`🆕 نزل تحديث جديد للداشبورد (${j.v}) — دوس على الزرار الأخضر فوق عشان تحمّله`,true);return true}verPaint();return false}catch(e){return false}}
+async function appUpd(force){if(!NEWV&&!force){if(VBUSY)return;VBUSY=true;verPaint();const f=await chkVer();VBUSY=false;verPaint();if(!f){toast(`✔ إنت شغال على آخر نسخة (${APPV.v})، اتحدّثت ${agoTxt(APPV.at)}. لو لسه رافع تحديث، استنى دقيقة ودوس تاني.`,true);return}}if(DIRTY&&!confirm('فيه تعديلات لسه ماتحفظتش. احفظها الأول، ولا تكمل وتضيع؟'))return;try{if(NEWV)sessionStorage.setItem('updTry',NEWV.v+'|'+Date.now())}catch(e){}try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}const rg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(rg)await rg.update()}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)}
 let RFBUSY=false;
 async function doRefresh(quiet){
  if(RFBUSY)return;
@@ -2391,7 +2394,7 @@ function pgLog(){
 
 setInterval(()=>{const e=document.getElementById('clk');if(e)e.textContent='🕒 '+clkTxt()},1000);
 setInterval(()=>{const v=document.getElementById('verb');if(v){v.textContent=verTxt();v.classList.toggle('newv',!!NEWV)}},30000);
-setInterval(chkVer,120000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkVer()});setTimeout(chkVer,5000);
+setInterval(()=>chkVer(false),45000);setInterval(verPaint,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkVer(true)});setTimeout(()=>chkVer(true),1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkVer()});setTimeout(chkVer,5000);
 boot();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
