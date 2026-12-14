@@ -1290,26 +1290,27 @@ function pendN(){if(!S||!S.rq||(SBON&&ME&&ME.role==='owner'))return 0;return S.r
 // ===== تعميد المصروفات غير الغذائية =====
 const OCC=[['mnt','صيانة / إصلاح عطل'],['ops','مستلزمات تشغيل'],['cln','نظافة'],['hos','ضيافة'],['trn','نقل ومواصلات'],['gov','رسوم ومعاملات حكومية'],['oth','أخرى (اكتبها)']];
 const URG=[['n','عادي','#495057'],['u','مستعجل','#e67700'],['e','طارئ','#c92a2a']];
-const occNm=(k,t)=>k==='oth'?((t||'').trim()||'أخرى'):((OCC.find(o=>o[0]===k)||[])[1]||'—');
+const occNm=(k,t)=>k==='__new'||k==='oth'?((t||'').trim()||'—'):((OCC.find(o=>o[0]===k)||[])[1]||(k||'').trim()||'—');
+const ECATL=()=>{const set=new Set(OCC.filter(o=>o[0]!=='oth').map(o=>o[1]));(S.ecats||[]).forEach(n=>n&&set.add(n));EAS().forEach(r=>{const n=occNm((r.snap||{}).occ,(r.snap||{}).occt);if(n&&n!=='—')set.add(n)});Object.values(S.mo||{}).forEach(M=>(M&&M.inv||[]).forEach(v=>{if(v.occ&&v.occ!=='__new'){const n=occNm(v.occ,v.occt);if(n!=='—')set.add(n)}}));return[...set]};
 const urgOf=k=>URG.find(u=>u[0]===(k||'n'))||URG[0];
 const urgB=k=>{const u=urgOf(k);return`<span class="eas" style="--c:${u[2]}">${k==='e'?'🚨 ':k==='u'?'⚡ ':''}${u[1]}</span>`};
-let aprF='pending',EAWA=null;
+let aprF='pending',EAWA=null,EAMISS=null;
 const EAS=()=>S.ea||(S.ea=[]);
 const eaB=r=>r.b||BNAME[r.branch_id]||'';
 const needApr=v=>catOf(v)!=='food';
 const canReqE=()=>!SBON||!!(ME&&(ME.role==='admin'||ME.role==='manager'));
 const canDecE=()=>!SBON||!!(ME&&(ME.role==='admin'||ME.role==='owner'));
 function eaOf(b,y,m,v){if(!v||!v.id)return null;return EAS().find(r=>eaB(r)===b&&+r.y===+y&&+r.m===+m&&r.inv_id===v.id)||null}
-function eaSnap(v){return{d:v.d||'',sup:v.sup||'',bn:(v.bn||'').trim(),no:v.no||'',occ:v.occ||'',occt:(v.occt||'').trim(),why:(v.why||'').trim(),urg:v.urg||'n',hi:!!v.hi,acc:expAcc(v)||'',f:!!v.f}}
+function eaSnap(v){return{d:v.d||'',sup:v.sup||'',bn:(v.bn||'').trim(),no:v.no||'',occ:occNm(v.occ,v.occt),occt:'',why:(v.why||'').trim(),urg:v.urg||'n',hi:!!v.hi,acc:expAcc(v)||'',f:!!v.f}}
 function eaChanged(r,v){const s=r.snap||{};return Math.abs(num(r.amount)-num(v.tot))>0.009||(s.bn||'')!==(v.bn||'').trim()||(s.sup||'')!==(v.sup||'')||(s.d||'')!==(v.d||'')}
 function eaSt(b,y,m,v){const r=eaOf(b,y,m,v);if(!r)return'none';if(r.status==='approved'&&eaChanged(r,v))return'chg';return r.status}
 const EAST={none:['📝 لسه ما اتبعتش للتعميد','#868e96'],pending:['⏳ في انتظار التعميد','#e67700'],approved:['✅ معمّد','#2b8a3e'],rejected:['❌ مرفوض','#c92a2a'],query:['❓ مطلوب استيضاح','#1971c2'],chg:['⚠ اتعدّل بعد التعميد','#c92a2a']};
 const stE=k=>`<span class="eas" style="--c:${EAST[k][1]}">${EAST[k][0]}</span>`;
-function eaMissing(v){const m=[];if(!num(v.tot))m.push('المبلغ');if(!(v.bn||'').trim())m.push('البيان');if(!v.occ)m.push('المناسبة');else if(v.occ==='oth'&&!(v.occt||'').trim())m.push('اكتب المناسبة');if((v.why||'').trim().length<5)m.push('الظروف');if(v.hi&&!v.f)m.push('صورة الفاتورة');return m}
+function eaMissing(v){const m=[];if(!num(v.tot))m.push('المبلغ');if(!(v.bn||'').trim())m.push('البيان (وصف الفاتورة)');if(!v.occ)m.push('التصنيف');else if((v.occ==='__new'||v.occ==='oth')&&!(v.occt||'').trim())m.push('اكتب التصنيف الجديد');if((v.why||'').trim().length<5)m.push('الظروف');if(v.hi&&!v.f)m.push('صورة الفاتورة');return m}
 const waNum=x=>{let n=String(x||'').replace(/\D/g,'').replace(/^00/,'');if(/^05\d{8}$/.test(n))n='966'+n.slice(1);else if(/^5\d{8}$/.test(n))n='966'+n;return n};
 const WAC=()=>S.wa||{};
 function eaLink(b,y,m){return location.href.split('#')[0]+'#'+['apr',b,y,m].map(encodeURIComponent).join('/')}
-function waTxt(b,y,m,v,re){return[`🧾 ${re?'إعادة طلب':'طلب'} تعميد مصروف — ${b}`,`الشهر: ${AR[m]} ${y}`,`المبلغ: ${money(num(v.tot))}`,`المناسبة: ${occNm(v.occ,v.occt)} · ${urgOf(v.urg)[1]}`,`البيان: ${(v.bn||'').trim()}`,`الظروف: ${(v.why||'').trim()}`,v.sup?`المورد: ${v.sup}`:'',v.rep?`الرد على الاستيضاح: ${v.rep}`:'','',`افتح الطلب وعمّده: ${eaLink(b,y,m)}`].filter((l,i,a)=>l!==''||i===a.length-2).join('\n')}
+function waTxt(b,y,m,v,re){return[`🧾 ${re?'إعادة طلب':'طلب'} تعميد مصروف — ${b}`,`الشهر: ${AR[m]} ${y}`,`المبلغ: ${money(num(v.tot))}`,`التصنيف: ${occNm(v.occ,v.occt)} · ${urgOf(v.urg)[1]}`,`البيان: ${(v.bn||'').trim()}`,`الظروف: ${(v.why||'').trim()}`,v.sup?`المورد: ${v.sup}`:'',v.rep?`الرد على الاستيضاح: ${v.rep}`:'','',`افتح الطلب وعمّده: ${eaLink(b,y,m)}`].filter((l,i,a)=>l!==''||i===a.length-2).join('\n')}
 function waBtns(b,y,m,v,re){const t=encodeURIComponent(waTxt(b,y,m,v,re)),W=WAC(),L=[];
  if(waNum(W.a))L.push(`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNum(W.a)}?text=${t}">📲 بلّغ ${esc(W.an||'المحاسب')}</a>`);
  if(waNum(W.o))L.push(`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNum(W.o)}?text=${t}">📲 بلّغ ${esc(W.on||'المالك')}</a>`);
@@ -1318,24 +1319,26 @@ function waBtns(b,y,m,v,re){const t=encodeURIComponent(waTxt(b,y,m,v,re)),W=WAC(
 function aprRow(i,v){
  if(!needApr(v))return'';
  const st=eaSt(br,yr,mi,v),r=eaOf(br,yr,mi,v),miss=eaMissing(v),ro=RO||pgView()||isLocked();
- const occ=`<select data-b="v:${i}:occ"${v.occ?'':' class="need"'}><option value="">— المناسبة —</option>${OCC.map(([k,n])=>`<option value="${k}"${v.occ===k?' selected':''}>${n}</option>`).join('')}</select>${v.occ==='oth'?`<input data-b="v:${i}:occt" value="${esc(v.occt||'')}" placeholder="اكتب المناسبة…" style="width:150px"${(v.occt||'').trim()?'':' class="need"'}>`:''}`;
+ const cur=v.occ&&v.occ!=='__new'?occNm(v.occ,v.occt):'',CL=ECATL();if(cur&&!CL.includes(cur))CL.push(cur);const nw=v.occ==='__new'||v.occ==='oth';
+ const occ=`<select data-b="v:${i}:occ"${v.occ?'':' class="need"'}><option value="">— التصنيف —</option>${CL.map(n=>`<option value="${esc(n)}"${!nw&&cur===n?' selected':''}>${esc(n)}</option>`).join('')}<option value="__new"${nw?' selected':''}>＋ تصنيف جديد…</option></select>${nw?`<input data-b="v:${i}:occt" value="${esc(v.occt||'')}" placeholder="اكتب التصنيف الجديد…" style="width:170px"${(v.occt||'').trim()?'':' class="need"'}>`:''}`;
  const why=`<input data-b="v:${i}:why" value="${esc(v.why||'')}" placeholder="الظروف: ليه اتصرف المصروف ده؟ وإيه اللي حصل؟" class="eawhy${(v.why||'').trim().length<5?' need':''}">`;
  const urg=`<select data-b="v:${i}:urg">${URG.map(([k,n])=>`<option value="${k}"${(v.urg||'n')===k?' selected':''}>${n}</option>`).join('')}</select>`;
  let act='';
- if(!ro&&canReqE()&&st!=='approved'&&st!=='pending'){
+ if(!ro&&canReqE()&&st!=='approved'&&st!=='pending'&&st!=='chg'){
   const rep=st==='query'?`<input data-b="v:${i}:rep" value="${esc(v.rep||'')}" placeholder="ردّك على الاستيضاح…" class="eawhy${(v.rep||'').trim()?'':' need'}">`:'';
   const ms=miss.concat(st==='query'&&!(v.rep||'').trim()?['الرد على الاستيضاح']:[]);
-  act=rep+(ms.length?`<small class="eamiss">علشان تبعته للتعميد ناقص: ${ms.join('، ')}</small>`:btn('eaReq:'+i,st==='none'?'📤 إرسال للتعميد':'📤 إعادة الإرسال للتعميد'));
+  act=rep+btn('eaReq:'+i,st==='none'?'📤 إرسال للتعميد':'📤 إعادة الإرسال للتعميد')+(ms.length&&EAMISS===v.id?`<small class="eamiss">⚠ علشان يتبعت ناقص: ${ms.join('، ')}</small>`:'');
  }
  const wa=st==='pending'&&!RO&&canReqE()?`<div class="eawa">${EAWA===v.id?'<b>✔ اتبعت للتعميد. بلّغ على واتساب:</b> ':'<small>بلّغ تاني:</small> '}${waBtns(br,yr,mi,v,!!(r&&r.reply))}</div>`:'';
  const dec=r&&r.decided_email&&r.status!=='pending'?`<small class="eadec">${r.status==='approved'?'عمّده':r.status==='rejected'?'رفضه':'استوضح'}: ${esc(r.decided_email)} — ${esc(String(r.decided_at||'').slice(0,16).replace('T',' '))}${r.note?` · <b>${esc(r.note)}</b>`:''}</small>`:'';
  const chg=st==='chg'?`<small class="eamiss">المبلغ أو البيان أو المورد أو التاريخ اتغيّر بعد التعميد (المعمّد: ${money(num(r.amount))}). ابعته تاني.</small>`+(!ro&&canReqE()?btn('eaReq:'+i,'📤 إعادة الإرسال للتعميد'):''):'';
  const go=canDecE()&&r&&(st==='pending'||st==='chg')?'<button class="back" data-go="apr">✅ افتح التعميدات</button>':'';
- return`<tr class="eatr"><td colspan="12"><div class="earow">${stE(st)}<label>المناسبة ${occ}</label><label class="eaw">${why}</label><label>الاستعجال ${urg}</label>${act}${chg}${go}${dec}</div>${wa}</td></tr>`;
+ return`<tr class="eatr"><td colspan="12"><div class="earow">${stE(st)}<label>التصنيف ${occ}</label><label class="eaw">${why}</label><label>الاستعجال ${urg}</label>${act}${chg}${go}${dec}</div>${wa}</td></tr>`;
 }
 async function eaReq(i){
  const M=mo(br,yr,mi),v=M.inv[+i];if(!v||!canReqE()||RO)return;
- const miss=eaMissing(v);if(miss.length){msg='ناقص: '+miss.join('، ');return render()}
+ const miss=eaMissing(v).concat(eaSt(br,yr,mi,v)==='query'&&!(v.rep||'').trim()?['الرد على الاستيضاح']:[]);if(miss.length){EAMISS=v.id||(v.id='x'+uid());save();msg='⚠ علشان يتبعت للتعميد ناقص: '+miss.join('، ');render();[['tot',!num(v.tot)],['bn',!(v.bn||'').trim()]].forEach(([f,b])=>{const e=document.querySelector(`[data-b="v:${i}:${f}"]`);if(e&&b)e.classList.add('need')});return}
+ if(v.occ==='__new'||v.occ==='oth'){v.occ=(v.occt||'').trim();v.occt='';if(!SBON){S.ecats=[...new Set([...(S.ecats||[]),v.occ])]}}EAMISS=null;
  if(!v.id){v.id='x'+uid();save()}
  const snap=eaSnap(v),re=!!eaOf(br,yr,mi,v);
  try{
@@ -1353,6 +1356,9 @@ async function eaReq(i){
  }catch(e){msg='تعذّر الإرسال: '+((e&&e.message)||e)}
  render();
 }
+async function eaDel(i){const M=mo(br,yr,mi),v=M.inv[i],r=v&&eaOf(br,yr,mi,v);if(!v)return;
+ try{if(r){if(SBON&&!DEMO){await DB.delExp(+r.id);S.ea=await DB.eas()||S.ea}else S.ea=EAS().filter(z=>z!==r)}
+  M.inv.splice(i,1);save();if(SBON&&!DEMO&&DIRTY)await saveAll();msg='اتمسح المصروف وطلب التعميد بتاعه.'}catch(e){msg='تعذّر المسح: '+((e&&e.message)||e)}render()}
 async function eaDecide(a,id){
  if(!canDecE())return;const r=EAS().find(z=>+z.id===+id);if(!r)return;
  const n=(($('#ean_'+id)||{}).value||'').trim(),act={eaOk:'approve',eaNo:'reject',eaQ:'query'}[a];
@@ -1379,7 +1385,7 @@ function pgApr(){
  const card=r=>{const s=r.snap||{},st=stOf(r),v=eaRowOf(r),open=dec&&(st==='pending'||st==='chg'||st==='query');
   return`<div class="card eac" style="--c:${EAST[st][1]}"><div class="pt"><b>#${r.id} · ${esc(eaB(r))} · ${AR[+r.m]} ${r.y} ${urgB(s.urg)}</b><span>${stE(st)}</span></div>
   <div class="eag"><div class="eaamt">${money(num(r.amount))}${st==='chg'&&v?`<small>اتعدّل لـ ${money(num(v.tot))}</small>`:''}</div>
-  <div><small>المناسبة</small><b>${esc(occNm(s.occ,s.occt))}</b></div><div><small>البيان</small><b>${esc(s.bn||'—')}</b></div><div class="wide"><small>الظروف</small><b>${esc(s.why||'—')}</b></div>
+  <div><small>التصنيف</small><b>${esc(occNm(s.occ,s.occt))}</b></div><div><small>البيان</small><b>${esc(s.bn||'—')}</b></div><div class="wide"><small>الظروف</small><b>${esc(s.why||'—')}</b></div>
   <div><small>المورد</small>${esc(s.sup||'—')}</div><div><small>تاريخ المصروف</small>${esc(s.d||'—')}</div><div><small>الفاتورة</small>${s.hi?'بفاتورة'+(s.no?' رقم '+esc(s.no):''):'بدون فاتورة'}</div><div><small>الحساب</small>${esc(((EXO().find(x=>+x[0]===+s.acc)||[])[1])||'—')}</div></div>
   ${r.reply?`<div class="earep">💬 ردّ الفرع: <b>${esc(r.reply)}</b></div>`:''}
   <p class="hint" style="margin:6px 0">طلبه: ${esc(r.created_email||'—')} — ${esc(String(r.updated_at||r.created_at||'').slice(0,16).replace('T',' '))}${r.decided_email&&st!=='pending'?` · ${st==='approved'?'عمّده':st==='rejected'?'رفضه':st==='query'?'استوضح':'آخر قرار'}: ${esc(r.decided_email)} — ${esc(String(r.decided_at||'').slice(0,16).replace('T',' '))}${r.note?` · <b>${esc(r.note)}</b>`:''}`:''}</p>
@@ -1392,13 +1398,13 @@ function pgApr(){
  const unsent=ML.filter(x=>x.st==='none');
  const sum=`<div class="card"><h3>📊 المصروفات غير الغذائية — ${AR[mi]} ${yr}${br===ALL?' (كل الفروع)':' — '+esc(br)}</h3>
  <div class="sum"><div style="--c:#2b8a3e"><small>معمّد</small>${V(money(sumBy(['approved'])))}</div><div style="--c:#e67700"><small>مستني التعميد</small>${V(money(sumBy(['pending','chg','query'])))}</div><div style="--c:#c92a2a"><small>مرفوض</small>${V(money(sumBy(['rejected'])))}</div><div style="--c:#868e96"><small>لسه ما اتبعتش</small>${V(money(sumBy(['none'])))}</div></div>
- ${Object.keys(occT).length?TB(TH('المناسبة')+TH('المبلغ','c')+TH('النسبة'),Object.entries(occT).sort((a,b)=>b[1]-a[1]).map(([n,a])=>`<tr><td class="inm">${esc(n)}</td><td>${money(a)}</td><td>${pct(a,ML.reduce((s,x)=>s+num(x.v.tot),0))}</td></tr>`).join('')):'<p class="hint">مفيش مصروفات غير غذائية في الشهر ده.</p>'}
+ ${Object.keys(occT).length?TB(TH('التصنيف')+TH('المبلغ','c')+TH('النسبة'),Object.entries(occT).sort((a,b)=>b[1]-a[1]).map(([n,a])=>`<tr><td class="inm">${esc(n)}</td><td>${money(a)}</td><td>${pct(a,ML.reduce((s,x)=>s+num(x.v.tot),0))}</td></tr>`).join('')):'<p class="hint">مفيش مصروفات غير غذائية في الشهر ده.</p>'}
  ${unsent.length?`<div class="warnc">📝 ${unsent.length} مصروف غير غذائي لسه ما اتبعتش للتعميد: ${unsent.slice(0,8).map(x=>esc((x.v.bn||x.v.sup||'بدون بيان')+' ('+money(num(x.v.tot))+')'+(br===ALL?' — '+x.b:''))).join('، ')}${unsent.length>8?'…':''}</div>`:''}</div>`;
  const W=WAC(),cfg=isAdm()&&!RO?`<details class="card"${waNum(W.a)||waNum(W.o)?'':' open'}><summary><b>📲 أرقام واتساب للتبليغ</b> <small>${waNum(W.a)||waNum(W.o)?'متسجّلة':'مش متسجّلة'}</small></summary>
  <div class="fm"><label>الاسم ${`<input data-eawa="an" value="${esc(W.an||'المحاسب')}" style="width:110px">`}</label><label>رقم الواتساب <input data-eawa="a" value="${esc(W.a||'')}" placeholder="05xxxxxxxx" inputmode="tel" style="width:150px"></label></div>
  <div class="fm"><label>الاسم ${`<input data-eawa="on" value="${esc(W.on||'المالك')}" style="width:110px">`}</label><label>رقم الواتساب <input data-eawa="o" value="${esc(W.o||'')}" placeholder="05xxxxxxxx" inputmode="tel" style="width:150px"></label></div>
  <p class="hint">لما الفرع يبعت طلب تعميد، بيظهرله زرار لكل رقم، وزرار «جروب / حد تاني» يختار منه الجروب. الرسالة بتتبعت من موبايله وفيها رابط الطلب.</p></details>`:'';
- const hint=`<p class="hint">أي مصروف من نوع «مصروفات أخرى» في صفحة المصروفات التشغيلية لازم يتبعت للتعميد ببيانه ومناسبته وظروفه. التعميد للمحاسب أو المالك، وأي واحد فيهم يكفي. لو المبلغ أو البيان اتغيّر بعد التعميد، الطلب بيرجع يحتاج تعميد تاني.</p>`;
+ const hint=`<p class="hint">أي مصروف من نوع «مصروفات أخرى» في صفحة المصروفات التشغيلية لازم يتبعت للتعميد ببيانه وتصنيفه وظروفه. التعميد للمحاسب أو المالك، وأي واحد فيهم يكفي. لو المبلغ أو البيان اتغيّر بعد التعميد، الطلب بيرجع يحتاج تعميد تاني.</p>`;
  return ph('✅ تعميد المصروفات',SBON&&!DEMO?btn('refresh','🔄 تحديث')+' ':'')+cfg+tabs+(L.map(card).join('')||`<div class="card"><p class="hint">مفيش طلبات هنا.</p></div>`)+sum+hint;
 }
 
@@ -1772,6 +1778,7 @@ async function act(s){
  if(a==='eaGo'){const r=EAS().find(z=>+z.id===+x);if(r){br=eaB(r);yr=+r.y;mi=+r.m;pg='exp'}return render()}
  if(a==='eaView'){const r=EAS().find(z=>+z.id===+x),v=r&&eaRowOf(r);if(!v||!v.f)return;try{const f=await FS.get(v.f);if(f){const l=document.createElement('a');l.href=URL.createObjectURL(f);l.target='_blank';l.rel='noopener';document.body.appendChild(l);l.click();l.remove()}}catch(e){msg='تعذّر فتح الملف.';render()}return}
  if(a==='eaReq'){if(isLocked()||pgView())return;return eaReq(x)}
+ if(a==='delInv'&&M&&pg==='exp'){const v=M.inv[+x],r=v&&eaOf(br,yr,mi,v);if(r){if(isLocked()||pgView()||RO)return;if(!confirm(`المصروف ده ليه طلب تعميد (${EAST[eaSt(br,yr,mi,v)][0]}).\nمسحه هيمسح طلب التعميد كمان. متأكد؟`))return;return eaDel(+x)}}
  if(/^rq(Ok|No|Cancel)$/.test(a)){if(pgView())return;return decideReq(a,+x)}
  if(a==='empAcc'||a==='empPw'){if(!isAdm())return;accFor={id:x,mode:a==='empAcc'?'new':'pw'};return render()}
  if(a==='accSave')return accSave();
@@ -2003,6 +2010,7 @@ const DBR={
  async reqs(){return this.q(this.c.from('advance_requests').select('*').order('id',{ascending:false}).limit(500))},
  async reqExp(o){return this.q(this.c.rpc('request_expense',o))},
  async decExp(id,a,n){return this.q(this.c.rpc('decide_expense',{p_id:id,p_action:a,p_note:n}))},
+ async delExp(id){return this.q(this.c.rpc('delete_expense',{p_id:id}))},
  async eas(){return this.q(this.c.from('expense_approvals').select('*').order('id',{ascending:false}).limit(1000))},
  async decide(id,a,n){return this.q(this.c.rpc('decide_advance',{p_id:id,p_action:a,p_note:n}))},
  async empHome(){return this.q(this.c.rpc('emp_home'))},
@@ -2026,7 +2034,7 @@ const DB=window.__KAFID_DB||DBR;
 function hydrate(r){
  BID={};BNAME={};VER={};SNAP={};
  S={company:'Fal Plus',cur:'ر.س',branches:[],bi:{},mo:{},dmap:{}};
- r.st.forEach(x=>{if(x.key==='company')S.company=x.value;if(x.key==='currency')S.cur=x.value;if(x.key==='diff_limit')S.lim=x.value;if(x.key==='adv_window'&&x.value&&typeof x.value==='object')S.advw=x.value;if(x.key==='cost_tol')S.ctol=x.value;if(x.key==='apr_wa'&&x.value&&typeof x.value==='object')S.wa=x.value;if(x.key==='inv_cfg'&&x.value&&typeof x.value==='object')S.icfg=x.value;if(x.key==='daftra_from')S.dfrom=x.value;if(x.key==='employees'&&Array.isArray(x.value))S.emp=x.value;if(x.key==='roles'&&Array.isArray(x.value))S.croles=x.value;if(x.key==='perms'&&x.value&&typeof x.value==='object')S.perms=x.value;if(x.key==='daftra_map'&&x.value&&typeof x.value==='object')S.dmap=x.value;if(x.key==='units'&&Array.isArray(x.value))S.units=x.value});
+ r.st.forEach(x=>{if(x.key==='company')S.company=x.value;if(x.key==='currency')S.cur=x.value;if(x.key==='diff_limit')S.lim=x.value;if(x.key==='adv_window'&&x.value&&typeof x.value==='object')S.advw=x.value;if(x.key==='cost_tol')S.ctol=x.value;if(x.key==='apr_wa'&&x.value&&typeof x.value==='object')S.wa=x.value;if(x.key==='exp_cats'&&Array.isArray(x.value))S.ecats=x.value;if(x.key==='inv_cfg'&&x.value&&typeof x.value==='object')S.icfg=x.value;if(x.key==='daftra_from')S.dfrom=x.value;if(x.key==='employees'&&Array.isArray(x.value))S.emp=x.value;if(x.key==='roles'&&Array.isArray(x.value))S.croles=x.value;if(x.key==='perms'&&x.value&&typeof x.value==='object')S.perms=x.value;if(x.key==='daftra_map'&&x.value&&typeof x.value==='object')S.dmap=x.value;if(x.key==='units'&&Array.isArray(x.value))S.units=x.value});
  r.br.forEach(b=>{BID[b.name]=b.id;BNAME[b.id]=b.name;S.branches.push(b.name);S.bi[b.name]=[]});
  S.cd=Array.isArray(r.cd)?r.cd.map(x=>({id:x.id,kind:x.kind,data:x.data||{},files:x.files||[],sort:x.sort||0})):[];
  S.brAll=Array.isArray(r.bn)&&r.bn.length?r.bn.map(b=>b.name):S.branches.slice();(r.bn||[]).forEach(b=>{if(!BID[b.name]){BID[b.name]=b.id;BNAME[b.id]=b.name}});
@@ -2079,7 +2087,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v45',at:'2026-12-14T17:20:17Z'};let NEWV=null;
+const APPV={v:'v46',at:'2026-12-14T17:53:11Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 const verTxt=()=>NEWV?`🆕 فيه تحديث جديد (${NEWV.v}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 آخر تحديث للداشبورد: ${agoTxt(APPV.at)} · ${APPV.v}`);
 async function chkVer(){if(APPV.at.startsWith('__')||!navigator.onLine)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.at&&Date.parse(j.at)>Date.parse(APPV.at)){const was=!!NEWV;NEWV=j;const v=document.getElementById('verb');if(v){v.textContent=verTxt();v.classList.add('newv')}if(!was)toast(`🆕 نزل تحديث جديد للداشبورد (${j.v}) — دوس على الزرار الأخضر فوق عشان تحمّله`,true)}}catch(e){}}
