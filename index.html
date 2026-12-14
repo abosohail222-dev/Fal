@@ -1299,12 +1299,13 @@ const EAS=()=>S.ea||(S.ea=[]);
 const eaB=r=>r.b||BNAME[r.branch_id]||'';
 const needApr=v=>catOf(v)!=='food';
 const canReqE=()=>!SBON||!!(ME&&(ME.role==='admin'||ME.role==='manager'));
+const canDelE=r=>!RO&&(!SBON||!!(ME&&(ME.role==='admin'||(ME.role==='manager'&&BID[eaB(r)]===ME.branch_id))));
 const canDecE=()=>!SBON||!!(ME&&(ME.role==='admin'||ME.role==='owner'));
 function eaOf(b,y,m,v){if(!v||!v.id)return null;return EAS().find(r=>eaB(r)===b&&+r.y===+y&&+r.m===+m&&r.inv_id===v.id)||null}
 function eaSnap(v){return{d:v.d||'',sup:v.sup||'',bn:(v.bn||'').trim(),no:v.no||'',occ:occNm(v.occ,v.occt),occt:'',why:(v.why||'').trim(),urg:v.urg||'n',hi:!!v.hi,acc:expAcc(v)||'',f:!!v.f}}
 function eaChanged(r,v){const s=r.snap||{};return Math.abs(num(r.amount)-num(v.tot))>0.009||(s.bn||'')!==(v.bn||'').trim()||(s.sup||'')!==(v.sup||'')||(s.d||'')!==(v.d||'')}
 function eaSt(b,y,m,v){const r=eaOf(b,y,m,v);if(!r)return'none';if(r.status==='approved'&&eaChanged(r,v))return'chg';return r.status}
-const EAST={none:['📝 لسه ما اتبعتش للتعميد','#868e96'],pending:['⏳ في انتظار التعميد','#e67700'],approved:['✅ معمّد','#2b8a3e'],rejected:['❌ مرفوض','#c92a2a'],query:['❓ مطلوب استيضاح','#1971c2'],chg:['⚠ اتعدّل بعد التعميد','#c92a2a']};
+const EAST={none:['📝 لسه ما اتبعتش للتعميد','#868e96'],pending:['⏳ في انتظار التعميد','#e67700'],approved:['✅ معمّد','#2b8a3e'],rejected:['❌ مرفوض','#c92a2a'],query:['❓ مطلوب استيضاح','#1971c2'],chg:['⚠ اتعدّل بعد التعميد','#c92a2a'],gone:['🗑 المصروف اتمسح','#868e96']};
 const stE=k=>`<span class="eas" style="--c:${EAST[k][1]}">${EAST[k][0]}</span>`;
 function eaMissing(v){const m=[];if(!num(v.tot))m.push('المبلغ');if(!(v.bn||'').trim())m.push('البيان (وصف الفاتورة)');if(!v.occ)m.push('التصنيف');else if((v.occ==='__new'||v.occ==='oth')&&!(v.occt||'').trim())m.push('اكتب التصنيف الجديد');if((v.why||'').trim().length<5)m.push('الظروف');if(v.hi&&!v.f)m.push('صورة الفاتورة');return m}
 const waNum=x=>{let n=String(x||'').replace(/\D/g,'').replace(/^00/,'');if(/^05\d{8}$/.test(n))n='966'+n.slice(1);else if(/^5\d{8}$/.test(n))n='966'+n;return n};
@@ -1359,6 +1360,9 @@ async function eaReq(i){
 async function eaDel(i){const M=mo(br,yr,mi),v=M.inv[i],r=v&&eaOf(br,yr,mi,v);if(!v)return;
  try{if(r){if(SBON&&!DEMO){await DB.delExp(+r.id);S.ea=await DB.eas()||S.ea}else S.ea=EAS().filter(z=>z!==r)}
   M.inv.splice(i,1);save();if(SBON&&!DEMO&&DIRTY)await saveAll();msg='اتمسح المصروف وطلب التعميد بتاعه.'}catch(e){msg='تعذّر المسح: '+((e&&e.message)||e)}render()}
+async function eaRm(id){const r=EAS().find(z=>+z.id===id);if(!r||!canDelE(r))return;const v=eaRowOf(r);
+ if(!confirm(`مسح طلب التعميد #${id} (${(r.snap||{}).bn||''} — ${money(num(r.amount))})؟`+(v?'\nالمصروف نفسه هيفضل في صفحة المصروفات وهيرجع «لسه ما اتبعتش للتعميد».':'')))return;
+ try{if(SBON&&!DEMO){await DB.delExp(id);S.ea=await DB.eas()||S.ea}else{S.ea=EAS().filter(z=>z!==r);save()}msg=`اتمسح طلب التعميد #${id}.`}catch(e){msg='تعذّر المسح: '+((e&&e.message)||e)}render()}
 async function eaDecide(a,id){
  if(!canDecE())return;const r=EAS().find(z=>+z.id===+id);if(!r)return;
  const n=(($('#ean_'+id)||{}).value||'').trim(),act={eaOk:'approve',eaNo:'reject',eaQ:'query'}[a];
@@ -1371,7 +1375,8 @@ async function eaDecide(a,id){
  render();
 }
 function eaRowOf(r){const M=S.mo[`${eaB(r)}|${r.y}|${r.m}`];return M&&Array.isArray(M.inv)?M.inv.find(v=>v.id===r.inv_id):null}
-function eaStR(r){const v=eaRowOf(r);if(!v)return r.status==='approved'?'approved':r.status;return r.status==='approved'&&eaChanged(r,v)?'chg':r.status}
+const eaGone=r=>!!S.mo[`${eaB(r)}|${r.y}|${r.m}`]&&!eaRowOf(r);
+function eaStR(r){const v=eaRowOf(r);if(!v)return eaGone(r)?'gone':r.status;return r.status==='approved'&&eaChanged(r,v)?'chg':r.status}
 function eaPendN(){if(!S||!S.ea||!canDecE())return 0;return EAS().filter(r=>(br===ALL||!br||eaB(r)===br)&&['pending','chg'].includes(eaStR(r))).length}
 function eaAlerts(){const A=[];if(!S||!S.ea)return A;
  if(canDecE()){const P=EAS().filter(r=>['pending','chg'].includes(eaStR(r)));if(P.length){const u=P.filter(r=>(r.snap||{}).urg==='e').length,tot=P.reduce((a,r)=>a+num(r.amount),0);A.push({id:`ea|${P.map(r=>r.id+(r.updated_at||'')).join(',').slice(-180)}`,ic:'✅',c:u?'#c92a2a':'#e67700',b:br,t:`${P.length} طلب تعميد مصروف مستني${u?` (منهم ${u} طارئ)`:''} — ${money(tot)}`,go:['apr']})}}
@@ -1382,14 +1387,14 @@ function pgApr(){
  const L=all.filter(r=>aprF==='all'||stOf(r)===aprF||(aprF==='pending'&&stOf(r)==='chg')).sort((a,b)=>{const u=x=>({e:0,u:1,n:2})[(x.snap||{}).urg||'n'];return aprF==='pending'?(u(a)-u(b)||+a.id-+b.id):+b.id-+a.id});
  const tabs=`<div class="rqf">${[['pending','⏳ مستنية التعميد'],['query','❓ استيضاح'],['rejected','❌ مرفوضة'],['approved','✅ معمّدة'],['all','الكل']].map(([k,t])=>`<button class="pick${aprF===k?' on':''}" data-act="aprF:${k}">${t} (${cnt(k)})</button>`).join('')}</div>`;
  const dec=canDecE();
- const card=r=>{const s=r.snap||{},st=stOf(r),v=eaRowOf(r),open=dec&&(st==='pending'||st==='chg'||st==='query');
+ const card=r=>{const s=r.snap||{},st=stOf(r),v=eaRowOf(r),open=dec&&st!=='gone'&&(st==='pending'||st==='chg'||st==='query');
   return`<div class="card eac" style="--c:${EAST[st][1]}"><div class="pt"><b>#${r.id} · ${esc(eaB(r))} · ${AR[+r.m]} ${r.y} ${urgB(s.urg)}</b><span>${stE(st)}</span></div>
   <div class="eag"><div class="eaamt">${money(num(r.amount))}${st==='chg'&&v?`<small>اتعدّل لـ ${money(num(v.tot))}</small>`:''}</div>
   <div><small>التصنيف</small><b>${esc(occNm(s.occ,s.occt))}</b></div><div><small>البيان</small><b>${esc(s.bn||'—')}</b></div><div class="wide"><small>الظروف</small><b>${esc(s.why||'—')}</b></div>
   <div><small>المورد</small>${esc(s.sup||'—')}</div><div><small>تاريخ المصروف</small>${esc(s.d||'—')}</div><div><small>الفاتورة</small>${s.hi?'بفاتورة'+(s.no?' رقم '+esc(s.no):''):'بدون فاتورة'}</div><div><small>الحساب</small>${esc(((EXO().find(x=>+x[0]===+s.acc)||[])[1])||'—')}</div></div>
   ${r.reply?`<div class="earep">💬 ردّ الفرع: <b>${esc(r.reply)}</b></div>`:''}
   <p class="hint" style="margin:6px 0">طلبه: ${esc(r.created_email||'—')} — ${esc(String(r.updated_at||r.created_at||'').slice(0,16).replace('T',' '))}${r.decided_email&&st!=='pending'?` · ${st==='approved'?'عمّده':st==='rejected'?'رفضه':st==='query'?'استوضح':'آخر قرار'}: ${esc(r.decided_email)} — ${esc(String(r.decided_at||'').slice(0,16).replace('T',' '))}${r.note?` · <b>${esc(r.note)}</b>`:''}`:''}</p>
-  <div class="fm">${v&&v.f?btn('eaView:'+r.id,'📎 الفاتورة'):(s.hi?'<small class="eamiss">مفيش مرفق</small>':'')}${btn('eaGo:'+r.id,'↗ افتح السطر في المصروفات')}</div>
+  <div class="fm">${v&&v.f?btn('eaView:'+r.id,'📎 الفاتورة'):(s.hi&&v?'<small class="eamiss">مفيش مرفق</small>':'')}${v?btn('eaGo:'+r.id,'↗ افتح السطر في المصروفات'):'<small class="eamiss">المصروف ده اتمسح من صفحة المصروفات.</small>'}${canDelE(r)?`<button class="del" data-act="eaRm:${r.id}" title="مسح طلب التعميد">🗑 مسح الطلب</button>`:''}</div>
   ${open?`<div class="fm eadecf"><input id="ean_${r.id}" data-ean="1" type="text" placeholder="ملاحظة (لازم مع الرفض أو الاستيضاح)">${btn('eaOk:'+r.id,'✅ تعميد')}${btn('eaQ:'+r.id,'❓ استيضاح')}${btn('eaNo:'+r.id,'❌ رفض')}</div>`:''}</div>`};
  // ملخص الشهر المعروض
  const bs=br===ALL?S.branches:[br],ML=[];bs.forEach(b=>{const M=S.mo[`${b}|${yr}|${mi}`];(M&&M.inv||[]).forEach(v=>{if(needApr(v)&&num(v.tot))ML.push({b,v,st:eaSt(b,yr,mi,v)})})});
@@ -1778,6 +1783,7 @@ async function act(s){
  if(a==='eaGo'){const r=EAS().find(z=>+z.id===+x);if(r){br=eaB(r);yr=+r.y;mi=+r.m;pg='exp'}return render()}
  if(a==='eaView'){const r=EAS().find(z=>+z.id===+x),v=r&&eaRowOf(r);if(!v||!v.f)return;try{const f=await FS.get(v.f);if(f){const l=document.createElement('a');l.href=URL.createObjectURL(f);l.target='_blank';l.rel='noopener';document.body.appendChild(l);l.click();l.remove()}}catch(e){msg='تعذّر فتح الملف.';render()}return}
  if(a==='eaReq'){if(isLocked()||pgView())return;return eaReq(x)}
+ if(a==='eaRm')return eaRm(+x);
  if(a==='delInv'&&M&&pg==='exp'){const v=M.inv[+x],r=v&&eaOf(br,yr,mi,v);if(r){if(isLocked()||pgView()||RO)return;if(!confirm(`المصروف ده ليه طلب تعميد (${EAST[eaSt(br,yr,mi,v)][0]}).\nمسحه هيمسح طلب التعميد كمان. متأكد؟`))return;return eaDel(+x)}}
  if(/^rq(Ok|No|Cancel)$/.test(a)){if(pgView())return;return decideReq(a,+x)}
  if(a==='empAcc'||a==='empPw'){if(!isAdm())return;accFor={id:x,mode:a==='empAcc'?'new':'pw'};return render()}
@@ -2087,7 +2093,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v46',at:'2026-12-14T17:53:11Z'};let NEWV=null;
+const APPV={v:'v47',at:'2026-12-14T17:57:54Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 const verTxt=()=>NEWV?`🆕 فيه تحديث جديد (${NEWV.v}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 آخر تحديث للداشبورد: ${agoTxt(APPV.at)} · ${APPV.v}`);
 async function chkVer(){if(APPV.at.startsWith('__')||!navigator.onLine)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.at&&Date.parse(j.at)>Date.parse(APPV.at)){const was=!!NEWV;NEWV=j;const v=document.getElementById('verb');if(v){v.textContent=verTxt();v.classList.add('newv')}if(!was)toast(`🆕 نزل تحديث جديد للداشبورد (${j.v}) — دوس على الزرار الأخضر فوق عشان تحمّله`,true)}}catch(e){}}
