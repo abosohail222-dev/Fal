@@ -84,7 +84,7 @@ pre.alert,.alert{background:#ffe3e3;border:2px solid #c92a2a;color:#7a1010;borde
 button:disabled{opacity:.45;cursor:not-allowed}
 .fm select{width:auto;min-width:170px}
 .eacc{background:color-mix(in srgb,#5f3dc4 10%,transparent);border-radius:999px;padding:3px 10px;font-size:.85rem}.eacc small{color:var(--muted)}
-.wt select[data-pv]{width:auto;min-width:230px}.advck input{width:18px;height:18px;vertical-align:middle}.advsb{font-size:.85rem;margin-inline-start:8px}.duprow td{background:#fff5f5!important}.dupm{display:block;color:#c92a2a;font-weight:800}.omm{display:block;color:#e67700;font-weight:700}.dupban{background:#ffe3e3;color:#c92a2a;border:2px solid #fa5252;border-radius:12px;padding:10px 14px;margin:8px 0;font-weight:700}.tag.dupt{background:#ffe3e3;color:#c92a2a}.itsel{display:block;margin-top:4px;min-width:240px}.alx{display:block;color:var(--muted)}.xv{display:block;color:var(--muted);font-weight:600;font-size:.78rem}body.pg-buy .wt{font-size:1.02rem}body.pg-buy .wt th{font-size:.95rem;padding:9px 8px}body.pg-buy .wt td{padding:8px 6px}body.pg-buy .wt td small,body.pg-buy .xv,body.pg-buy .hint{font-size:.9rem}body.pg-buy .card h3{font-size:1.2rem}body.pg-buy .wt input,body.pg-buy .wt select{font-size:1rem}body.pg-buy .sum small{font-size:.9rem}body.pg-buy .eimpg li{font-size:1rem}.dacc{margin:10px 0 16px}.dacc>b{display:block;margin-bottom:6px}.mel{margin:8px 0;padding-inline-start:22px}.mel li{margin:5px 0}.mel small{color:var(--muted)}
+.wt select[data-pv]{width:auto;min-width:230px}.advck input{width:18px;height:18px;vertical-align:middle}.advsb{font-size:.85rem;margin-inline-start:8px}.duprow td{background:#fff5f5!important}.dupm{display:block;color:#c92a2a;font-weight:800}.omm{display:block;color:#e67700;font-weight:700}.dupban{background:#ffe3e3;color:#c92a2a;border:2px solid #fa5252;border-radius:12px;padding:10px 14px;margin:8px 0;font-weight:700}.tag.dupt{background:#ffe3e3;color:#c92a2a}.itsel{display:block;margin-top:4px;min-width:240px}.alx{display:block;color:var(--muted)}.xv{display:block;color:var(--muted);font-weight:600;font-size:.78rem}body.pg-buy .wt{font-size:1.02rem}body.pg-buy .wt th{font-size:.95rem;padding:9px 8px}body.pg-buy .wt td{padding:8px 6px}body.pg-buy .wt td small,body.pg-buy .xv,body.pg-buy .hint{font-size:.9rem}body.pg-buy .card h3{font-size:1.2rem}body.pg-buy .wt input,body.pg-buy .wt select{font-size:1rem}body.pg-buy .sum small{font-size:.9rem}body.pg-buy .eimpg li{font-size:1rem}tr.gday td{background:color-mix(in srgb,#e03131 10%,var(--surface))!important;text-align:start!important;cursor:pointer;font-size:1rem}.dacc{margin:10px 0 16px}.dacc>b{display:block;margin-bottom:6px}.mel{margin:8px 0;padding-inline-start:22px}.mel li{margin:5px 0}.mel small{color:var(--muted)}
 .okbar{background:color-mix(in srgb,#2b8a3e 12%,var(--surface));color:#2b8a3e;font-weight:800;border-radius:14px;padding:10px 14px;margin:0 0 12px}.okbar small{color:var(--muted);font-weight:600}
 .eimpg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}.eimpg ul{margin:6px 0;padding-inline-start:18px;max-height:260px;overflow:auto}.eimpg li{margin:2px 0}@media(max-width:700px){.eimpg{grid-template-columns:1fr}}
 .eas{display:inline-block;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-weight:800;font-size:.82rem;white-space:nowrap}
@@ -800,7 +800,8 @@ async function bpRead(f,M,v){
 }
 /* ---------- المخزون: تقارير وطلبيات وإشعارات ---------- */
 let bt='in',rt='inv',invO=new Set(),invAll=false,RF={f:'',t:'',ty:''},ordOpen=null,ordF='open',bellOn=false,ALR=[];
-function wstItems(b,t){const ids=new Set();Object.keys(S.mo).forEach(k=>{if(k.split('|')[0]!==b)return;(S.mo[k].pur||[]).forEach(v=>(v.lines||[]).forEach(l=>{if(l.i)ids.add(l.i)}))});const M=S.mo[`${b}|${yr}|${mi}`];(M&&M.wst||[]).forEach(w=>w.i&&ids.add(w.i));return IT(b).filter(it=>it.t===t&&ids.has(it.id))}
+function wstItems(b,t){return IT(b).filter(it=>it.t===t)}
+function wstItems0(b,t){const ids=new Set();Object.keys(S.mo).forEach(k=>{if(k.split('|')[0]!==b)return;(S.mo[k].pur||[]).forEach(v=>(v.lines||[]).forEach(l=>{if(l.i)ids.add(l.i)}))});const M=S.mo[`${b}|${yr}|${mi}`];(M&&M.wst||[]).forEach(w=>w.i&&ids.add(w.i));return IT(b).filter(it=>it.t===t&&ids.has(it.id))}
 let WF={f:'',t:'',ty:'',g:'item'};
 function wRange(){if(WF.k!==yr+'-'+mi){WF.f='';WF.t='';WF.k=yr+'-'+mi}return{f:WF.f||ymd(yr,mi,1),t:WF.t||ymd(yr,mi,new Date(yr,mi+1,0).getDate())}}
 function wRows(b,f,t,ty){const R=[];Object.keys(S.mo).forEach(k=>{const[bb,y,m]=k.split('|');if(bb!==b)return;(S.mo[k].wst||[]).forEach(w=>{const it=IT(b).find(z=>z.id===w.i);if(!it)return;const d=String(w.d||ymd(+y,+m,1));if(d<f||d>t)return;if(ty&&it.t!==ty)return;const P=price(b,+y,+m,it),q=wq(w,it);R.push({w,it,d,y:+y,m:+m,q,v:q*P})})});return R.sort((a,c)=>a.d.localeCompare(c.d))}
@@ -867,14 +868,22 @@ const rWMon=()=>{const BS=br===ALL?S.branches:[br],R=[['الفرع','النوع'
  return[['ملخص حسب النوع',R],['الأصناف',R2],['الأسباب',R3],['ملاحظات',R4]]};
 
 const rWRep=()=>{const{f,t}=wRange(),L=wRows(br,f,t,WF.ty),R=[['التاريخ','النوع','الصنف','الكمية','الوحدة','القيمة','السبب','ملاحظة']];L.forEach(r=>R.push([r.d,TYP[r.it.t][0],r.it.n,num(r.w.q),wuLbl(r.w,r.it),+r.v.toFixed(2),wrName(r.w.r,r.w.rt),r.w.n||'']));const G=wGroup(L,'item'),PU=purOfItem(br,f,t),R2=[['الصنف','النوع','الكمية','عدد المرات','القيمة','مشتريات الصنف','الهدر من المشتريات %']];G.forEach(o=>{const pu=PU[o.key]||0;R2.push([o.n,TYP[o.t]?TYP[o.t][0]:'',+o.q.toFixed(3),o.c,+o.v.toFixed(2),+pu.toFixed(2),pu?+(o.v/pu*100).toFixed(2):''])});return[['تفاصيل الهدر',R],['حسب الصنف',R2]]};
+let WDAY='',WOPEN=new Set();
+const wDayDef=()=>{const n=new Date();return(n.getFullYear()===yr&&n.getMonth()===mi)?nowD():ymd(yr,mi,1)};
+const wDay=()=>{if(!WDAY||!inMonth(WDAY,yr,mi))WDAY=wDayDef();return WDAY};
+const WKD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const wDayLbl=d=>{const x=new Date(d+'T12:00:00');return isNaN(x)?d:`${WKD[x.getDay()]} ${x.getDate()} ${AR[x.getMonth()]}`};
 function pgWst(){
  const M=mo(br,yr,mi),ed=!RO&&!pgView()&&!isLocked(),W=wstVals(br,yr,mi),SEC=[['bean','☕','هدر البن','#7a4f2e'],['kit','🥐','هدر منتجات المطبخ','#d9480f'],['wh','📦','هدر أصناف أخرى','#1971c2']];
  const card=([t,ic,ttl,c])=>{const its=wstItems(br,t),rows=M.wst.map((w,i)=>({w,i})).filter(({w})=>(w.t||((IT(br).find(z=>z.id===w.i)||{}).t))===t);let tot=0;
-  const tr=rows.map(({w,i})=>{const it=IT(br).find(z=>z.id===w.i),P=it?price(br,yr,mi,it):0,v=it?wq(w,it)*P:0,UL=wUnits(it),ul=wuLbl(w,it);tot+=v;const opts=`<option value="">— اختار الصنف —</option>`+its.map(x=>`<option value="${x.id}"${x.id===w.i?' selected':''}>${esc(x.n)}</option>`).join('');
+  const DS=[...new Set(rows.map(({w})=>String(w.d||'')))].sort((a,b)=>b.localeCompare(a));
+  const one=({w,i})=>{const it=IT(br).find(z=>z.id===w.i),P=it?price(br,yr,mi,it):0,v=it?wq(w,it)*P:0,UL=wUnits(it),ul=wuLbl(w,it);tot+=v;const opts=`<option value="">— اختار الصنف —</option>`+its.map(x=>`<option value="${x.id}"${x.id===w.i?' selected':''}>${esc(x.n)}</option>`).join('');
    return ed?`<tr${!w.i||!num(w.q)?' class="over"':''}><td>${IN(`ws:${i}:d`,w.d,'date')}</td><td><select data-b="ws:${i}:i">${opts}</select></td><td>${IN(`ws:${i}:q`,w.q)}</td><td>${it?(UL.length>1?`<select data-b="ws:${i}:u">${UL.map(([n])=>`<option${n===ul?' selected':''}>${esc(n)}</option>`).join('')}</select>`:esc(ul)):'—'}</td><td>${it?money(P)+`<small style="display:block;color:var(--muted)">لكل ${esc(it.u||'')}</small>`:'—'}</td><td><b>${money(v)}</b></td><td><select data-b="ws:${i}:r"${w.r?'':' style="border-color:#e8590c"'}><option value="">— السبب —</option>${WR.map(([k,n])=>`<option value="${k}"${w.r===k?' selected':''}>${n}</option>`).join('')}</select>${w.r==='oth'?`<input data-b="ws:${i}:rt" value="${esc(w.rt||'')}" placeholder="اكتب السبب…" style="display:block;margin-top:4px;width:100%${w.rt?'':';border-color:#e8590c'}">`:''}</td><td>${IN(`ws:${i}:n`,w.n||'','text')}</td><td><button class="del" data-act="delWst:${i}">🗑</button></td></tr>`
-   :`<tr><td>${esc(w.d||'')}</td><td>${it?esc(it.n):'—'}</td><td>${fq(num(w.q))}</td><td>${it?esc(ul):''}</td><td>${it?money(P):'—'}</td><td><b>${money(v)}</b></td><td>${wrName(w.r,w.rt)}</td><td>${esc(w.n||'')}</td><td></td></tr>`}).join('');
-  return`<div class="card" style="border-top:6px solid ${c}"><div class="pt"><h3>${ic} ${ttl} — ${AR[mi]} ${yr}</h3><span>${V(money(W[t]||0))} ${ed?btn('addWst:'+t,'＋ سطر هدر'):''}</span></div>${its.length?'':`<div class="warnc">مفيش أصناف ${t==='bean'?'بن':t==='kit'?'مطبخ':'مستودع'} متسجلة من الفواتير لسه. الصنف بيظهر هنا بعد ما يتسجل في فاتورة مخزون (ببنودها).</div>`}${rows.length?TB(TH('التاريخ')+TH('الصنف')+TH('الكمية','d')+TH('الوحدة')+TH('سعر الوحدة')+TH('القيمة','e')+TH('السبب','d')+TH('ملاحظة')+TH(''),tr,`<tfoot><tr><td colspan="5">الإجمالي</td><td>${V(money(tot))}</td><td colspan="3"></td></tr></tfoot>`):'<p class="hint">مفيش هدر متسجل.</p>'}</div>`};
- return`<div class="card" style="padding:10px 16px"><p class="hint" style="margin:0">سجّل الهدر بالصنف والكمية. القيمة = الكمية × سعر الصنف من الفواتير (متوسط الشهر، وإلا آخر سعر). إجمالي الهدر بيظهر بند لوحده في قائمة الدخل تحت «الهدر» بالتفصيل، وبيتخصم من تكلفة المبيعات علشان مايتحسبش مرتين. ${btn('xlWst','⬇ Excel')}</p></div>`+SEC.map(card).join('');
+   :`<tr><td>${esc(w.d||'')}</td><td>${it?esc(it.n):'—'}</td><td>${fq(num(w.q))}</td><td>${it?esc(ul):''}</td><td>${it?money(P):'—'}</td><td><b>${money(v)}</b></td><td>${wrName(w.r,w.rt)}</td><td>${esc(w.n||'')}</td><td></td></tr>`};
+  const dv=w=>{const it=IT(br).find(z=>z.id===w.i);return it?wq(w,it)*price(br,yr,mi,it):0};
+  const tr=DS.map(d=>{const R=rows.filter(({w})=>String(w.d||'')===d),dt=R.reduce((a,{w})=>a+dv(w),0),op=d===wDay()||WOPEN.has(t+'|'+d);return`<tr class="gday" data-act="wdayT:${t}|${d}"><td colspan="9">${op?'▾':'▸'} 📅 <b>${d?wDayLbl(d):'من غير تاريخ'}</b> · ${R.length} صنف · <b>${money(dt)}</b>${d===wDay()?' <span class="tag">اليوم المختار</span>':''}</td></tr>`+(op?R.map(one).join(''):'')}).join('');
+  return`<div class="card" style="border-top:6px solid ${c}"><div class="pt"><h3>${ic} ${ttl} — ${AR[mi]} ${yr}</h3><span>${V(money(W[t]||0))} ${ed?btn('addWst:'+t,'＋ صنف ليوم '+wDayLbl(wDay())):''}</span></div>${its.length?'':`<div class="warnc">مفيش أصناف ${t==='bean'?'بن':t==='kit'?'مطبخ':'مستودع'} في بيانات الأصناف. ضيفها من «🏷️ بيانات الأصناف».</div>`}${rows.length?TB(TH('التاريخ')+TH('الصنف')+TH('الكمية','d')+TH('الوحدة')+TH('سعر الوحدة')+TH('القيمة','e')+TH('السبب','d')+TH('ملاحظة')+TH(''),tr,`<tfoot><tr><td colspan="5">الإجمالي</td><td>${V(money(tot))}</td><td colspan="3"></td></tr></tfoot>`):'<p class="hint">مفيش هدر متسجل.</p>'}</div>`};
+ return`<div class="card" style="padding:10px 16px"><div class="fm" style="margin-bottom:6px"><label style="font-weight:800">📅 يوم الهدر <input type="date" data-wday="1" value="${wDay()}"${ed?'':' disabled'}></label><span class="hint">اختار اليوم مرة واحدة، وكل صنف تضيفه بيتسجل عليه. تقدر تضيف أصناف قد ما تحب لنفس اليوم.</span></div><p class="hint" style="margin:0">سجّل الهدر بالصنف والكمية. القيمة = الكمية × سعر الصنف من الفواتير (متوسط الشهر، وإلا آخر سعر). إجمالي الهدر بيظهر بند لوحده في قائمة الدخل تحت «الهدر» بالتفصيل، وبيتخصم من تكلفة المبيعات علشان مايتحسبش مرتين. ${btn('xlWst','⬇ Excel')}</p></div>`+SEC.map(card).join('');
 }
 const WR=[['exp','انتهاء صلاحية'],['dmg','تلف'],['prep','خطأ تحضير'],['ret','مرتجع عميل'],['oth','أخرى (اكتب السبب)']];
 const wrName=(k,t)=>k==='oth'&&t?String(t):(WR.find(x=>x[0]===k)||[0,'بدون سبب'])[1];
@@ -1907,7 +1916,7 @@ async function act(s){
  if(a0==='xlMap')return xlm('ربط دفترة',[['ربط دفترة',rMap()]],1);
  if(a0==='demo'){if(SBON&&ME&&(ME.role==='admin'||ME.role==='manager')&&!DEMO){if(DIRTY){msg='احفظ أو ارجع عن تعديلاتك الأول قبل المعاينة.';return render()}REAL={S,br};DEMO=true;seed();br=S.branches[0];ana=acm=cbm=null;draft=null;dq=[];msg=''}return render()}
  if(a0==='exitDemo'){if(DEMO){DEMO=false;S=REAL.S;br=REAL.br;REAL=null;ana=acm=cbm=null;draft=null;dq=[];msg=''}return render()}
- if(RO&&!/^(xl|view|rqF|ea(Ok|No|Q|View|Go):|aprF:|wmPrint|appUpd)/.test(a0))return;
+ if(RO&&!/^(xl|view|rqF|ea(Ok|No|Q|View|Go):|aprF:|wmPrint|appUpd|ity:|wmode:|ptab:|wdayT:)/.test(a0))return;
  const[a,x]=s.split(':'),M=(br===ALL||!br)?null:mo(br,yr,mi);
  if(a==='viewBt'){bt=x;if(x==='rep')rt='lvl';draft=draft;return render()}
  if(a==='viewRt'){rt=x;return render()}
@@ -1930,7 +1939,7 @@ async function act(s){
  if(a==='viewPH'){ppInit();PP.h=+x;return render()}
  if(a==='viewPS')return doPost(x);
  if(a==='pSug'){if(!M||isLocked())return;const P=ppInit(),R=postRows(br,yr,mi,P.h);let n=0;R.exp.forEach(o=>{const v=o.v;if(o.st==='done'||v.bn)return;v.bn=[(ECATS.find(c=>c[0]===catOf(v))||[,''])[1],v.sup,v.no?'فاتورة '+v.no:''].filter(Boolean).join(' — ');n++});R.pur.forEach(o=>{const v=o.v;if(o.st==='done'||v.bn)return;v.bn=['مشتريات '+(TYP[v.t]?TYP[v.t][0]:'مخزون'),v.sup,v.no?'فاتورة '+v.no:''].filter(Boolean).join(' — ');n++});msg=`✍ اتكتب بيان مقترح لـ ${n} سطر. راجعه وبعدين احفظ.`;save();return render()}
- if(a==='addWst'){if(!M||isLocked()||pgView())return;M.wst.push({id:'w'+uid(),t:x,d:(new Date().getFullYear()===yr&&new Date().getMonth()===mi)?nowD():ymd(yr,mi,1),i:'',q:0,n:''});save();return render()}
+ if(a==='addWst'){if(!M||isLocked()||pgView())return;M.wst.push({id:'w'+uid(),t:x,d:wDay(),i:'',q:0,n:''});save();render();setTimeout(()=>{const e=[...document.querySelectorAll('select[data-b^="ws:"][data-b$=":i"]')].pop();if(e)e.focus()},50);return}
  if(a==='delWst'){if(!M||isLocked()||pgView())return;M.wst.splice(+x,1);save();return render()}
  if(a==='xlWMon')return xlm('تقرير الهدر الشهري - '+(br===ALL?'كل الفروع':br)+' - '+AR[mi]+' '+yr,rWMon(),1);
  if(a==='wmPrint'){document.body.classList.add('pwm');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('pwm'),500)},50);return}
@@ -1981,6 +1990,7 @@ async function act(s){
  if(a==='eaRm')return eaRm(+x);
  if(a==='ptab'){PTAB=x;return render()}
  if(a==='wmode'){WMODE=x;return render()}
+ if(a==='wdayT'){const[t,d]=x.split('|');if(d===wDay()){WDAY=d}const k=t+'|'+d;if(WOPEN.has(k))WOPEN.delete(k);else WOPEN.add(k);if(d===WDAY&&!WOPEN.has(k)){}return render()}
  if(a==='ity'){ITY=x;return render()}
  if((a==='advSelAll'||a==='advDelSel')&&pg==='adv'){if(RO||pgView()||isLocked())return;const M=mo(br,yr,mi),p=`${br}|${yr}|${mi}|`;
   if(a==='advSelAll'){const all=advSelN()===M.adv.length;[...ADVSEL].filter(k=>k.startsWith(p)).forEach(k=>ADVSEL.delete(k));if(!all)M.adv.forEach((v,i)=>ADVSEL.add(advK(i)));return render()}
@@ -2170,6 +2180,7 @@ app.addEventListener('change',async e=>{
  if(i.dataset.eawa!==undefined){if(!isAdm()||RO)return;S.wa=Object.assign({},S.wa||{});S.wa[i.dataset.eawa]=i.value.trim();if(SBON&&!DEMO)DB.setSetting('apr_wa',S.wa).then(()=>{msg='✔ اتحفظت أرقام الواتساب.';render()}).catch(e=>{msg='تعذّر الحفظ: '+((e&&e.message)||'');render()});else{save();render()}return}
  if(i.dataset.advwin!==undefined){if(!isAdm()||RO)return;const f=i.dataset.advwin;S.advw=Object.assign({from:14,to:16},S.advw||{});S.advw[f]=Math.min(31,Math.max(1,Math.round(num(i.value))||1));if(S.advw.from>S.advw.to){msg='يوم البداية لازم يكون قبل يوم النهاية.';return render()}if(SBON&&!DEMO)DB.setSetting('adv_window',S.advw).then(()=>{msg='تم حفظ أيام الطلبات.';render()}).catch(e=>{msg='تعذّر الحفظ: '+((e&&e.message)||'');render()});else{save();render()}return}
  if(i.dataset.ctol!==undefined){if(!isAdm()||RO)return;S.ctol=i.value===''?'':num(i.value);if(SBON&&!DEMO)DB.setSetting('cost_tol',S.ctol).catch(e=>{msg='تعذّر الحفظ: '+((e&&e.message)||'');render()});else save();render();return}
+ if(i.dataset.wday!==undefined){if(i.value&&inMonth(i.value,yr,mi))WDAY=i.value;else{msg='اختار يوم من نفس الشهر المفتوح.';WDAY=wDayDef()}render();return}
  if(i.dataset.iimp!==undefined){const f=i.files[0];i.value='';if(!f||!isAdm()||RO)return;try{if(!window.XLSX)throw{message:'تعذّر تحميل مكتبة Excel. تأكد من الاتصال.'};const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});IIMP=Object.assign({fn:f.name,mode:'rep',all:false},parseItemXL(wb));msg='راجع المعاينة ودوس «✔ اعتماد الرفع».'}catch(e){IIMP=null;msg='تعذّر قراءة الملف: '+((e&&e.message)||e)}render();setTimeout(()=>{const d=document.querySelector('.drafted');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
  if(i.dataset.iimpm!==undefined){if(IIMP){IIMP.mode=i.dataset.iimpm;render()}return}
  if(i.dataset.iimpall!==undefined){if(IIMP){IIMP.all=i.checked;render()}return}
@@ -2315,7 +2326,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v61',at:'2026-12-18T20:22:34Z'};let NEWV=null;
+const APPV={v:'v62',at:'2026-12-18T20:30:48Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
@@ -2398,8 +2409,8 @@ function lockUI(){
  const L=SBON&&ME&&RO?false:((!['sal','advReq','cf','apr'].includes(pg)&&isLocked())||pgView());
  if(!(SBON&&ME&&RO)&&!L)return;
  const root=L?(app.querySelector('main')||app):app;
- root.querySelectorAll('input,select').forEach(el=>{const d=el.dataset;if(d.b==='yr'||d.rf!==undefined||d.wf!==undefined||d.ck!==undefined||d.cmp!==undefined||d.af!==undefined||d.ck2!==undefined||d.aem!==undefined||d.cbm!==undefined||d.ean!==undefined||(L&&(d.lim!==undefined||d.ctol!==undefined||d.emp!==undefined)))return;el.disabled=true});
- root.querySelectorAll('[data-act]').forEach(b=>{if(!/^(xl|view|logout|refresh|unlock|exitDemo|demo|rqF|wmPrint|appUpd|ea(Ok|No|Q|View|Go):|aprF)/.test(b.dataset.act)&&!(L&&/^(addEmp|delEmp)/.test(b.dataset.act)))b.remove()});
+ root.querySelectorAll('input,select').forEach(el=>{const d=el.dataset;if(d.b==='yr'||d.rf!==undefined||d.wf!==undefined||d.ck!==undefined||d.cmp!==undefined||d.af!==undefined||d.ck2!==undefined||d.aem!==undefined||d.cbm!==undefined||d.ean!==undefined||d.wday!==undefined&&!L||(L&&(d.lim!==undefined||d.ctol!==undefined||d.emp!==undefined)))return;el.disabled=true});
+ root.querySelectorAll('[data-act]').forEach(b=>{if(!/^(xl|view|logout|refresh|unlock|exitDemo|demo|rqF|wmPrint|appUpd|ea(Ok|No|Q|View|Go):|aprF|ity:|wmode:|ptab:|wdayT:)/.test(b.dataset.act)&&!(L&&/^(addEmp|delEmp)/.test(b.dataset.act)))b.remove()});
  root.querySelectorAll('input[type=file]').forEach(f=>{(f.closest('label')||f).remove()});
  root.querySelectorAll('.wr').forEach(el=>el.remove());
 }
