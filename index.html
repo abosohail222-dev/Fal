@@ -605,7 +605,8 @@ function pgBuy(){
  const inv=M.pur.map((v,i)=>`<div class="card"><div class="pt"><b>${TYP[v.t][1]} ${esc(v.sup||'—')} · ${esc(v.d)}${v.no?' · رقم '+esc(v.no):''} ${v.cost?'<span class="tag">تكلفة فقط</span>':''}</b><span>${v.cost?`<span class="ie">${IN(`p:${i}:total`,v.total)} <small>ضريبة</small> ${IN(`p:${i}:tax`,v.tax)}</span>`:`${money(v.total)} <small>(ضريبة ${money(v.tax)})</small>`} ${v.f?`<button class="back" data-act="viewP:${i}">📎</button>`:''} ${v.cost?'':`<button class="back" data-act="editPur:${i}">✏️ تعديل</button>`} <button class="del" data-act="delPur:${i}">🗑</button></span></div>${v.cost?'':TB(TH('الصنف')+TH('الكمية','a')+TH('الوحدة')+TH('الإجمالي شامل الضريبة','b'),v.lines.map(l=>`<tr><td>${esc(l.n)}</td><td>${fq(l.q)}</td><td>${esc(l.u)}</td><td>${money(l.a)}</td></tr>`).join(''))}</div>`).join('');
  const T=[['in','🧾','إدخال الفواتير','#1971c2'],['stk','✅','الجرد','#2f9e44'],['wst','🗑','الهدر','#e03131'],['wrep','📉','تقارير الهدر','#ae3ec9'],['wmon','📑','تقرير الهدر الشهري','#862e9c'],['rep','📊','تقارير المخزون','#7048e8'],['ord','🛒','طلبيات المخزون','#e8590c'],['it','🏷️','الأصناف والأسعار','#0c8599']];
  const tabs=`<div class="btiles">${T.map(([k,ic,t,c])=>`<button class="btile${bt===k?' on':''}" style="--c:${c}" data-act="viewBt:${k}"><span class="bi">${ic}</span><span>${t}</span>${k==='ord'&&ordPend()?`<b class="bdg">${ordPend()}</b>`:''}</button>`).join('')}</div>`;
- const head=ph(`📦 المخزون: ${AR[mi]} ${yr}`,V(money(tot),'pos')+' '+btn('xlBuy','⬇ Excel')+' ')+tabs;
+ const XLB={wst:['xlWst','⬇ Excel الهدر'],wrep:['xlWRep','⬇ Excel تقرير الهدر'],wmon:['xlWMon','⬇ Excel الهدر الشهري'],stk:['xlStk','⬇ Excel الجرد']}[bt]||['xlBuy','⬇ Excel المشتريات'];
+ const head=ph(`📦 المخزون: ${AR[mi]} ${yr}`,V(money(tot),'pos')+' '+btn(XLB[0],XLB[1])+' ')+tabs;
  if(bt==='stk'){const h=pgStk(),k=h.indexOf('</span></div>');return head+`<div class="pt"><h3>✅ جرد ${AR[mi]} ${yr}</h3><span>${btn('xlStk','⬇ Excel')}</span></div>`+h.slice(k+13)}
  if(bt==='wst')return head+pgWst();
  if(bt==='wrep')return head+pgWRep();
@@ -2253,7 +2254,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v54',at:'2026-12-18T16:33:29Z'};let NEWV=null;
+const APPV={v:'v55',at:'2026-12-18T16:39:47Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
