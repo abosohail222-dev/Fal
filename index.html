@@ -1889,6 +1889,8 @@ async function act(s){
  if(a0==='hrT'){HROPEN=!(HROPEN||HRS.includes(pg));return render()}
  if(a0==='saveAll')return saveAll();
  if(a0==='resetAll')return resetAll();
+ if(a0==='resetGo'){RSTGO=true;return resetAll()}
+ if(a0==='resetNo'){RSTQ=false;return render()}
  if(a0==='undoAll')return undoAll();
  if(a0==='refresh')return doRefresh();
  if(a0==='appUpd')return appUpd();
@@ -2313,7 +2315,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v59',at:'2026-12-18T20:10:18Z'};let NEWV=null;
+const APPV={v:'v60',at:'2026-12-18T20:17:01Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
@@ -2437,11 +2439,13 @@ function pgMap(){
  return ph('🔗 ربط دفترة (الحسابات الآلية)',btn('xlMap','⬇ Excel')+' ')+`<div class="card"><p class="hint">اكتب لكل بند الحساب في شجرة حسابات دفترة الذي تُرحَّل عليه القيود تلقائياً عند طلب الترحيل. رقم الحساب كما يظهر في دفترة، والاسم للتوضيح. لا يُكتب أي مفتاح أو كلمة مرور هنا. المكتمل: <b>${done}</b> من ${DMAP.length}.</p>${TB(TH('البند')+TH('رقم الحساب في دفترة')+TH('اسم الحساب'),rows)}</div>`;
 }
 function pgUsers(){return pgUsers0()+(ME&&ME.role==='admin'?permCard()+resetCard():'')}
-const resetCard=()=>`<div class="card" style="border:3px solid #e03131"><h3>🧹 تصفير البيانات (لبدء الشغل الحقيقي)</h3><p class="hint">بيمسح في كل الفروع: المبيعات وكشوف التوصيل، المصروفات والمدفوعات البنكية، فواتير المخزون والجرد والهدر والطلبيات، المسيرات والإضافي والخصومات والسلف وطلبات السلف، وعلامات الترحيل وقفل الشهور. <b>بيفضل:</b> الموظفين، الأصناف والأسعار، المستخدمين والصلاحيات، والإعدادات وربط دفترة. قبل المسح بتتنزّل نسخة احتياطية كاملة على جهازك. المسح مالوش رجوع غير من النسخة دي، ومش بيمسح حاجة من دفترة.</p><button class="del" style="font-size:1.05rem;padding:10px 20px" data-act="resetAll">🧹 تصفير البيانات</button></div>`;
+const resetCard=()=>`<div class="card" style="border:3px solid #e03131"><h3>🧹 تصفير البيانات (لبدء الشغل الحقيقي)</h3><p class="hint">بيمسح في كل الفروع: المبيعات وكشوف التوصيل، المصروفات والمدفوعات البنكية، فواتير المخزون والجرد والهدر والطلبيات، المسيرات والإضافي والخصومات والسلف وطلبات السلف، وعلامات الترحيل وقفل الشهور. <b>بيفضل:</b> الموظفين، الأصناف والأسعار، المستخدمين والصلاحيات، والإعدادات وربط دفترة. قبل المسح بتتنزّل نسخة احتياطية كاملة على جهازك. المسح مالوش رجوع غير من النسخة دي، ومش بيمسح حاجة من دفترة.</p>${RSTQ?`<div class="dupban" style="margin-top:10px">⚠ متأكد؟ هيتمسح كل اللي فوق في كل الفروع، وهتنزل نسخة احتياطية الأول.<div class="fm" style="margin-top:8px"><button class="del" style="font-size:1.05rem;padding:10px 20px" data-act="resetGo">🗑 أيوه، صفّر دلوقتي</button> ${btn('resetNo','إلغاء')}</div></div>`:`<button class="del" style="font-size:1.05rem;padding:10px 20px" data-act="resetAll">🧹 تصفير البيانات</button>`}</div>`;
+let RSTQ=false;
+let RSTGO=false;
 async function resetAll(){
  if(!SBON||!ME||ME.role!=='admin'||DEMO)return;
- const w=prompt('تصفير كل بيانات الشهور في الفرعين؟\nهيتمسح: المبيعات والمصروفات والمخزون والهدر والسلف والمسيرات وطلبات التعميد.\nمش هيتمسح: الموظفين، والمستخدمين، وبيانات المنشأة، والأصناف، وإعدادات دفترة.\nهتنزل نسخة احتياطية الأول.\n\nاكتب كلمة: تصفير  للتأكيد');
- if((w||'').trim()!=='تصفير'){toast('اتلغى التصفير، ومفيش حاجة اتمسحت.',true);return}
+ if(!RSTGO){RSTQ=true;return render()}RSTGO=false;RSTQ=false;
+ toast('⏳ بيتصفّر… وهتنزل نسخة احتياطية الأول.',true);
  try{
   let rq=[];try{rq=await DB.reqs()||[]}catch(e){}
   const d=new Date(),o={expense_approvals:S.ea||[],app:'Fal Plus',ver:1,kind:'before-reset',at:d.toISOString(),by:ME.email,company:S.company,cur:S.cur,lim:S.lim,branches:S.branches,items:S.bi,months:S.mo,dmap:S.dmap||{},units:S.units||[],employees:S.emp||[],ctol:S.ctol,advance_requests:rq};
