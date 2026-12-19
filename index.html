@@ -1762,7 +1762,7 @@ let navInit=false,navLast='',navPop=false;
 function navLoad(){try{const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const[p,b,y,m,t,r]=h.split('/');if(p&&PAGES[p])pg=p;if(b&&(b===ALL||(S.branches||[]).includes(b)))br=b;if(+y>2000&&+y<2200)yr=+y;if(m!==''&&+m>=0&&+m<=11)mi=+m;if(['in','stk','rep','ord','it'].includes(t))bt=t;if(['lvl','inv'].includes(r))rt=r}catch(e){}}
 function navSave(){try{if(!S||(SBON&&!ME)||(ME&&ME.role==='employee'))return;const h='#'+encodeURIComponent([pg,br||'',yr,mi,bt,rt].join('/'));const key=pg+'|'+br+'|'+bt;if(location.hash===h){navLast=key;return}if(navLast&&key!==navLast&&!navPop)history.pushState(null,'',h);else history.replaceState(null,'',h);navLast=key}catch(e){}}
 window.addEventListener('popstate',()=>{if(!S)return;if(DIRTY&&!confirm('عندك تعديلات لسه ماتحفظتش. تكمل؟'))return;navPop=true;navLoad();draft=null;bellOn=false;render();navPop=false});
-function render(){_c=0;applyTheme();document.body.classList.toggle('pg-buy',pg==='buy');document.body.dataset.pg=pg;if(S&&!navInit&&(!SBON||ME)){navInit=true;navLoad()}app.innerHTML=build()+(SBON&&ME&&S&&ME.role!=='employee'&&!RO&&!DEMO?saveBarH():'');if(!(SBON&&ME&&ME.role==='employee'))lockUI();navSave()}
+let _lastPg='';function render(){_c=0;applyTheme();document.body.classList.toggle('pg-buy',pg==='buy');document.body.dataset.pg=pg;if(S&&!navInit&&(!SBON||ME)){navInit=true;navLoad()}const _sp=_lastPg===pg?[...app.querySelectorAll('.scroll')].map(e=>[e.scrollTop,e.scrollLeft]):[];_lastPg=pg;app.innerHTML=build()+(SBON&&ME&&S&&ME.role!=='employee'&&!RO&&!DEMO?saveBarH():'');if(!(SBON&&ME&&ME.role==='employee'))lockUI();navSave();if(_sp.length)app.querySelectorAll('.scroll').forEach((e,i)=>{if(_sp[i]){e.scrollTop=_sp[i][0];e.scrollLeft=_sp[i][1]}})}
 function soft(){_c=0;const t=document.createElement('div');t.innerHTML=build();t.querySelectorAll('[data-c]').forEach(n=>{const l=app.querySelector(`[data-c="${n.dataset.c}"]`);if(!l)return;if(l.innerHTML!==n.innerHTML)l.innerHTML=n.innerHTML;const s=n.getAttribute('style');if(l.getAttribute('style')!==s){s?l.setAttribute('style',s):l.removeAttribute('style')}if(l.className!==n.className)l.className=n.className})}
 const today=()=>`${yr}-${String(mi+1).padStart(2,'0')}-`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -2329,7 +2329,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v66',at:'2026-12-19T15:57:13Z'};let NEWV=null;
+const APPV={v:'v67',at:'2026-12-19T16:27:49Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
