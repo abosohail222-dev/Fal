@@ -212,6 +212,26 @@ tr.over td{background:#ffe3e3!important}
 #savebar .sv{background:linear-gradient(135deg,#2f9e44,#087f5b);color:#fff;border:0;border-radius:12px;padding:10px 22px;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer}
 #savebar .ud{background:#fff;color:#c92a2a;border:2px solid #c92a2a;border-radius:12px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}
 #savebar .sv:disabled{opacity:.6}
+
+/* ===== ثيم هادي ===== */
+:root{--ink:#1f2933;--muted:#6b7480}
+body{background:var(--bg)}
+.top{box-shadow:0 6px 18px rgba(20,30,45,.16)}
+.side{box-shadow:0 1px 3px rgba(20,30,45,.06)}
+.card,.sec{box-shadow:0 1px 3px rgba(20,30,45,.06)!important}
+.pick,.bigt,.sn.hrg,.mch,.mh1,.mh2{background:linear-gradient(135deg,var(--accent),var(--accent2))!important;box-shadow:none!important}
+.sn.hrg{color:#fff}
+.snsub{background:var(--surface2);color:var(--accent)}
+.sn{border-inline-start-width:3px!important}
+.sn.on,.snsub.on{background:var(--accent)!important;color:#fff!important;outline:0!important}
+.mb{background:hsl(var(--h) 22% 36%)!important}
+.homebig,.tab.homeb{background:#fff!important;color:var(--accent)!important;border:1.5px solid var(--accent)!important;box-shadow:none!important}
+.hero,.bx.big,.net{filter:saturate(.45) brightness(.97);box-shadow:none!important}
+.wt th{background:#3a4654}
+.wt th.a{background:#2f5873}.wt th.b{background:#2f6656}.wt th.c{background:#4a4d73}.wt th.d{background:#80583c}.wt th.e{background:#74445a}
+.btn.closeb,#savebar .sv,.mseg-b.cl.on{background:#2f6656!important;box-shadow:none!important}
+.midt{filter:saturate(.4) brightness(.95);box-shadow:none!important}.btile{filter:saturate(.5)}.btile.on{filter:none;background:var(--accent)!important;border-color:var(--accent)!important;box-shadow:none!important}.sn,.mb{filter:saturate(.6)}.sn.on{filter:none}
+.tab.on{background:var(--accent)!important;border-color:var(--accent)!important}
 </style>
 </head>
 <body>
@@ -1755,7 +1775,7 @@ function build(){
 }
 const app=$('#root');
 let dq=[],draft=null;
-const THM=[['#5f3dc4','#e64980','#f0ecfb','#e2ddf2','#9fa5ad'],['#c2410c','#f59f00','#fdf0e6','#f1dccb','#b0a69c'],['#1864ab','#15aabf','#e7f1fb','#cfe0f1','#9aa7b4'],['#a61e4d','#f06595','#fbebf1','#efcfdb','#b1a2a8'],['#087f5b','#40c057','#e6f6ef','#cbe8dc','#9fb0a9'],['#a07400','#fab005','#fdf5df','#efe2b8','#b3ab98']];
+const THM=[['#24364b','#34506b','#f3f5f8','#e1e6ec','#e9ecf0'],['#5b4230','#7d5c41','#f7f3ef','#e9e1d8','#ece8e3'],['#1f5560','#2e7480','#f1f6f7','#dbe6e8','#e7edee'],['#4a3a5c','#645079','#f5f3f8','#e4dfeb','#eceaf0'],['#2c5a48','#3f7a62','#f1f6f3','#dbe7e0','#e8eeea'],['#5e5330','#7d7045','#f6f5ef','#e6e2d4','#edebe4']];
 function applyTheme(){const i=(br===ALL||!S||!S.branches)?0:Math.max(0,S.branches.indexOf(br)),t=THM[i%THM.length],s=document.documentElement.style;s.setProperty('--accent',t[0]);s.setProperty('--accent2',t[1]);s.setProperty('--surface2',t[2]);s.setProperty('--line',t[3]);s.setProperty('--bg',t[4]);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t[0]}
 // ===== حفظ المكان في رابط الصفحة (#) =====
 let navInit=false,navLast='',navPop=false;
@@ -2329,7 +2349,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v68',at:'2026-12-19T16:48:42Z'};let NEWV=null;
+const APPV={v:'v69',at:'2026-12-19T18:12:21Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
