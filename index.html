@@ -260,6 +260,13 @@ button:active,.btn:active{transform:translateY(1px) scale(.98)}
 .btile.on{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--hl),0 6px 14px rgba(40,60,90,.2)!important}
 .btn.on,.pick.on{box-shadow:0 0 0 3px var(--hl)!important}
 .homebig,.tab.homeb{box-shadow:0 1px 3px rgba(40,60,90,.12)!important}
+
+/* ===== هيدر أكبر ===== */
+.top .btn,.top .mseg-b,.top select{font-size:1.08rem!important;padding:9px 18px!important;border-radius:14px!important}
+.top .tab{font-size:1.15rem!important;padding:10px 24px!important}
+.top .tab::before{width:12px;height:12px}
+.homebig,.tab.homeb{background:linear-gradient(135deg,#ffd166,#f5b13d)!important;color:#4a3200!important;border:2px solid #fff!important;font-size:1.15rem!important;box-shadow:0 3px 10px rgba(0,0,0,.18)!important}
+.side .homebig{font-size:1.1rem!important;padding:10px 14px!important}
 </style>
 </head>
 <body>
@@ -2377,7 +2384,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v70',at:'2026-12-20T08:58:28Z'};let NEWV=null;
+const APPV={v:'v71',at:'2026-12-20T09:03:58Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
