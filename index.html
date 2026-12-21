@@ -1429,12 +1429,12 @@ function parseItemXL(wb){const nz=v=>norm(String(v)).replace(/\s+/g,'');let A=nu
  for(const sn of wb.SheetNames){const X=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:true});const k=X.findIndex(r=>r.some(c=>/^(اسمالصنف|الصنف|اسم|item|itemname|name)$/i.test(nz(c))));if(k>=0){A=X;hr=k;break}}
  if(!A)throw{message:'مش لاقي عمود «اسم الصنف» في الملف. نزّل النموذج واملاه.'};
  const H=A[hr].map(c=>nz(c)),col=(...k)=>H.findIndex(h=>h&&k.some(x=>h.includes(nz(x))));
- const cn=H.findIndex(h=>/^(اسمالصنف|الصنف|اسم|item|itemname|name)$/i.test(h)),ct=col('النوع','type'),cu=col('الوحده','unit'),cp=H.findIndex(h=>h.includes(nz('شامل'))||h===nz('السعر')||h==='price'),cm=col('الحدالادني','min'),ca=col('فاتوره','alias');
+ const cn=H.findIndex(h=>/^(اسمالصنف|الصنف|اسم|item|itemname|name)$/i.test(h)),ct=col('النوع','التصنيف','تصنيف','الفئه','نوع','type','category'),cu=col('الوحده','unit'),cp=H.findIndex(h=>h.includes(nz('شامل'))||h===nz('السعر')||h==='price'),cm=col('الحدالادني','min'),ca=col('فاتوره','alias');
  const rows=[],skp=[],seen=new Set();
  A.slice(hr+1).forEach(r=>{const n=String(r[cn]||'').trim().replace(/\s+/g,' ');if(!n||/^مثال/.test(n))return;const k=norm(n);if(seen.has(k)){skp.push(n+' (مكرر)');return}seen.add(k);
   const t=ct>=0?tyOf(r[ct]):'';if(ct>=0&&String(r[ct]).trim()&&!t)skp.push(n+' (نوع مش معروف: '+r[ct]+')');
   rows.push({n,t,u:cu>=0?String(r[cu]||'').trim():'',p:cp>=0&&String(r[cp]).trim()!==''?num(r[cp]):'',mn:cm>=0&&String(r[cm]).trim()!==''?num(r[cm]):'',al:ca>=0?String(r[ca]||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean):[]})});
- if(!rows.length)throw{message:'الملف مفيهوش أصناف.'};return{rows,skp}}
+ if(!rows.length)throw{message:'الملف مفيهوش أصناف.'};if(ct<0)skp.unshift('⚠ مش لاقي عمود «النوع» في الملف، فكل الأصناف هتتسجل «مستودع». سمّي العمود: النوع');return{rows,skp}}
 function iimpPlan(){if(!IIMP)return null;const cur=IT(br),used=new Set(),add=[],upd=[],same=[];
  IIMP.rows.forEach(r=>{const ex=cur.find(e=>!used.has(e.id)&&norm(e.n)===norm(r.n));if(!ex){add.push(r);return}used.add(ex.id);const ch=[];[['t','النوع'],['u','الوحدة'],['p','السعر'],['mn','الحد الأدنى']].forEach(([k,l])=>{const nw=r[k];if(nw===''||nw===undefined||String(ex[k]??'')===String(nw))return;ch.push({k,l,o:k==='t'?tyNm[ex[k]]:ex[k],nw:k==='t'?tyNm[nw]:nw})});if(r.al.length&&r.al.join('|')!==(ex.al||[]).join('|'))ch.push({k:'al',l:'اسم الفاتورة',o:(ex.al||[]).join('، '),nw:r.al.join('، ')});(ch.length?upd:same).push({e:ex,r,ch})});
  return{add,upd,same,out:cur.filter(e=>!used.has(e.id))}}
@@ -2384,7 +2384,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v71',at:'2026-12-20T09:03:58Z'};let NEWV=null;
+const APPV={v:'v72',at:'2026-12-21T20:53:35Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
