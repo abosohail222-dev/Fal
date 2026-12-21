@@ -300,7 +300,9 @@ const kf=n=>Math.abs(n)>=1000?(n/1000).toFixed(1)+'k':fmt(n);
 const V=(t,c)=>`<b${c?` class="${c}"`:''} data-c="${++_c}">${t}</b>`;
 const VI=(t)=>`<em data-c="${++_c}">${t}</em>`;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const IT=b=>S.bi[b]||(S.bi[b]=[]);
+const IT=b=>{const B=S.branches||[],k=B.includes(b)?b:B[0];if(k===undefined)return S.bi[b]||(S.bi[b]=[]);if(!S.bi[k]){const f=B.map(x=>S.bi[x]).find(Boolean);S.bi[k]=f||[]}return S.bi[k]};
+const setIT=a=>{(S.branches||[]).forEach(b=>S.bi[b]=a);return a};
+const unifyIT=pref=>{const L=(S.branches||[]).map(b=>S.bi[b]).filter(Array.isArray);let a=pref||L.slice().sort((x,y)=>y.length-x.length)[0]||[];return setIT(a)};
 const mk=()=>({days:[],stk:{},inv:[],ops:[],sal:[],pur:[],dep:0,wb:0,wk:0,xo:[],sk:'',sb:'',adv:[],pay:{},ot:[]});
 const mo=(b,y,m)=>{const k=`${b}|${y}|${m}`,M=S.mo[k]||(S.mo[k]=mk());{const D=mk();for(const q in D)if(M[q]===undefined||M[q]===null)M[q]=D[q]}if(!M.pur)M.pur=[];if(!M.ord)M.ord=[];if(!M.wst)M.wst=[];if(M.wb===undefined)M.wb=0;if(M.wk===undefined)M.wk=0;if(!M.xo)M.xo=[];if(!M.adv)M.adv=[];if(!M.pay)M.pay={};if(!M.ot){M.ot=[];Object.entries(M.pay).forEach(([e,p])=>{if(p&&['od','oh','bon','ad','ah','oth'].some(k=>num(p[k]))||(p&&p.note))M.ot.push(Object.assign({e},p))});M.pay={}}return M};
 const isAdm=()=>!SBON||!!(ME&&ME.role==='admin');
@@ -366,7 +368,7 @@ function shUnal(b,y,m){const M=S.mo[`${b}|${y}|${m}`];return M?(M.days||[]).filt
 const clkTxt=()=>{try{return new Date().toLocaleString('ar-EG-u-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})}catch(e){return new Date().toLocaleString()}};
 function seed(){
  const items=[['بن برازيلي','كجم',180,'bean',12],['بن كولومبي','كجم',210,'bean',10],['حليب','لتر',6.5,'wh',150],['سكر','كجم',5,'wh',40],['أكواب ورقية','حبة',.35,'wh',3000],['عجينة كرواسون','كجم',28,'kit',60],['شوكولاتة طبخ','كجم',55,'kit',20]].map(([n,u,p,t,q],i)=>({id:'i'+i,n,u,p,t,q}));
- S={company:'Fal Plus',cur:'ر.س',lim:50,ctol:2,advw:{from:14,to:16},rq:[{id:3,emp_id:'j3',b:'فرع جازان',amount:800,ty:'m',reason:'ظرف عائلي',status:'pending',created_at:new Date().toISOString()},{id:2,emp_id:'n2',b:'فرع نجران',amount:2400,ty:'i',k:3,sd:ymS(ym(new Date().getFullYear(),new Date().getMonth())+1),reason:'إيجار السكن',status:'pending',created_at:new Date().toISOString()},{id:1,emp_id:'j6',b:'فرع جازان',amount:1500,ty:'m',reason:'',status:'rejected',note:'عنده سلفة الشهر اللي فات',decided_email:'مدير الفرع',decided_at:'2026-10-15',created_at:'2026-10-15'}],branches:['فرع جازان','فرع نجران'],bi:{},mo:{},emp:[]};[['فرع جازان','j',[['مدير الفرع',8,5500],['مساعد مدير',8,3500],['كاشير',8,4500],['باريستا',12,3000],['باريستا',12,2500],['مطبخ',12,2000],['عامل نظافة',12,1500],['سائق',8,1200]]],['فرع نجران','n',[['مدير الفرع',8,4500],['كاشير',8,3500],['باريستا',12,2700],['مطبخ',12,1800],['عامل نظافة',12,1500]]]].forEach(([b,p,L])=>L.forEach(([t,h,bs],k)=>S.emp.push({id:p+(k+1),n:'موظف '+(k+1)+(p==='j'?' جازان':' نجران'),t,h,bs,b,s:'2026-02',e:''})));S.branches.forEach(b=>{S.bi[b]=items.map(({q,...r})=>({...r}))});
+ S={company:'Fal Plus',cur:'ر.س',lim:50,ctol:2,advw:{from:14,to:16},rq:[{id:3,emp_id:'j3',b:'فرع جازان',amount:800,ty:'m',reason:'ظرف عائلي',status:'pending',created_at:new Date().toISOString()},{id:2,emp_id:'n2',b:'فرع نجران',amount:2400,ty:'i',k:3,sd:ymS(ym(new Date().getFullYear(),new Date().getMonth())+1),reason:'إيجار السكن',status:'pending',created_at:new Date().toISOString()},{id:1,emp_id:'j6',b:'فرع جازان',amount:1500,ty:'m',reason:'',status:'rejected',note:'عنده سلفة الشهر اللي فات',decided_email:'مدير الفرع',decided_at:'2026-10-15',created_at:'2026-10-15'}],branches:['فرع جازان','فرع نجران'],bi:{},mo:{},emp:[]};[['فرع جازان','j',[['مدير الفرع',8,5500],['مساعد مدير',8,3500],['كاشير',8,4500],['باريستا',12,3000],['باريستا',12,2500],['مطبخ',12,2000],['عامل نظافة',12,1500],['سائق',8,1200]]],['فرع نجران','n',[['مدير الفرع',8,4500],['كاشير',8,3500],['باريستا',12,2700],['مطبخ',12,1800],['عامل نظافة',12,1500]]]].forEach(([b,p,L])=>L.forEach(([t,h,bs],k)=>S.emp.push({id:p+(k+1),n:'موظف '+(k+1)+(p==='j'?' جازان':' نجران'),t,h,bs,b,s:'2026-02',e:''})));setIT(items.map(({q,...r})=>({...r})));
  S.branches.forEach((b,bi)=>{const sc=[1,.75][bi],r=rng(11+bi*7);
   [1,2,3,4,5,6,7,8,9,10].forEach(m=>{const M=mo(b,2026,m),gm=.8+m*.04+r()*.08;
    for(let d=1;d<=28;d+=3){const rv=(a,z)=>Math.round((a+r()*(z-a))*sc*gm),kt=rv(1500,3000),jz=rv(800,2000),hs=rv(1000,2500),nj=rv(400,1200),net=rv(8000,14000),cash=rv(3000,6000),disc=rv(100,300);
@@ -378,7 +380,7 @@ function seed(){
    M.ops=[{n:'إيجار الكافي',a:Math.round(27416*sc)},{n:'كهرباء ومياه',a:Math.round(11500*sc*(.9+r()*.25))}];const RV=M.days.reduce((a,d)=>a+d.kt+d.hs+d.bud+d.act,0);M.sb=Math.round(RV*(.58+r()*.08));M.sk=RV-M.sb;const pf=bi?'n':'j';M.adv=[{e:pf+'2',ty:'m',a:500,d:`2026-${String(m+1).padStart(2,'0')}-10`,k:'',sd:'',x:''}];if(m===3)M.adv.push({e:pf+'3',ty:'i',a:3000,d:'2026-04-05',k:3,sd:'2026-05',x:'سلفة على 3 أقساط'});M.ot=[{e:pf+'4',od:2,oh:6,bon:200,ad:'',ah:'',oth:'',note:'تغطية شفت إضافي'},{e:pf+'5',od:'',oh:'',bon:'',ad:1,ah:3,oth:100,note:'غياب يوم وتأخير، وخصم كسر أكواب'}];M.pur=[{id:'k'+m,cost:true,d:`2026-${String(m+1).padStart(2,'0')}-08`,no:'',sup:'مخبز',t:'kit',tax:0,total:Math.round(RV*.07*sc),lines:[]}];
    M.sal=[{n:'عمالة خارجية',a:Math.round(1500*sc)}];M.dep=Math.round(8000*sc);M.wb=Math.round(135*sc);M.wk=Math.round(250*sc)})});
 }
-function load(){try{const s=localStorage.getItem(LS);if(s){S=JSON.parse(s);if(S.items&&!S.bi){S.bi={};S.branches.forEach(b=>{S.bi[b]=S.items.map(i=>({...i}))});delete S.items}return}}catch(e){}seed()}
+function load(){try{const s=localStorage.getItem(LS);if(s){S=JSON.parse(s);if(S.items&&!S.bi){S.bi={};S.branches.forEach(b=>{S.bi[b]=S.items.map(i=>({...i}))});delete S.items}if(S.bi)unifyIT();return}}catch(e){}seed()}
 function save(){if(DEMO)return;if(SBON){if(!RO){DIRTY=true;updSave()}return}try{localStorage.setItem(LS,JSON.stringify(S,(k,v)=>k[0]==='_'?undefined:v))}catch(e){}}
 function price(b,y,m,it){
  for(let k=0;k<12;k++){let mm=m-k,yy=y;while(mm<0){mm+=12;yy--}const M=S.mo[`${b}|${yy}|${mm}`];if(!M||!M.pur)continue;let q=0,a=0;M.pur.forEach(v=>v.lines.forEach(l=>{if(l.i===it.id){q+=num(l.q);a+=num(l.a)}}));if(q>0&&a>0)return a/q}
@@ -1440,18 +1442,18 @@ function iimpPlan(){if(!IIMP)return null;const cur=IT(br),used=new Set(),add=[],
  return{add,upd,same,out:cur.filter(e=>!used.has(e.id))}}
 function iimpUI(){const P=iimpPlan();if(!P)return'';const rp=IIMP.mode==='rep',li=(a,f)=>a.length?a.map(f).join(''):'<li class="hint">—</li>';
  return`<div class="card drafted" style="border:3px solid #0c8599"><h3>📥 معاينة رفع بيانات الأصناف — ${esc(br)} — ${esc(IIMP.fn)}</h3>
- <div class="fm"><label class="pick${rp?' on':''}"><input type="radio" name="iimpm" data-iimpm="rep"${rp?' checked':''}> 🔁 استبدال كل الأصناف بالملف</label><label class="pick${rp?'':' on'}"><input type="radio" name="iimpm" data-iimpm="upd"${rp?'':' checked'}> ➕ إضافة وتحديث بس</label>${S.branches.length>1?`<label><input type="checkbox" data-iimpall="1"${IIMP.all?' checked':''}> طبّق على كل الفروع</label>`:''}</div>
+ <div class="fm"><label class="pick${rp?' on':''}"><input type="radio" name="iimpm" data-iimpm="rep"${rp?' checked':''}> 🔁 استبدال كل الأصناف بالملف</label><label class="pick${rp?'':' on'}"><input type="radio" name="iimpm" data-iimpm="upd"${rp?'':' checked'}> ➕ إضافة وتحديث بس</label><span class="hint">القائمة مشتركة بين كل الفروع.</span></div>
  <div class="eimpg"><div><b style="color:#2b8a3e">🆕 هيتضافوا (${P.add.length})</b><ul>${li(P.add,r=>`<li>${esc(r.n)} · ${tyNm[r.t]||'⚠ من غير نوع (هيبقى مستودع)'}${r.p!==''?' · '+money(r.p):''}</li>`)}</ul></div>
  <div><b style="color:#e67700">✏️ هيتحدّثوا (${P.upd.length})</b><ul>${li(P.upd,x=>`<li>${esc(x.e.n)}: ${x.ch.map(c=>`${c.l} <s>${esc(String(c.o??'—'))}</s> ← <b>${esc(String(c.nw))}</b>`).join(' · ')}</li>`)}</ul>${P.same.length?`<small class="hint">${P.same.length} صنف زي ما هم.</small>`:''}</div>
  <div><b style="color:#c92a2a">${rp?'🗑 هيتمسحوا':'⚪ مش في الملف وهيفضلوا'} (${P.out.length})</b><ul>${li(P.out,e=>`<li>${rp?'<s>':''}${esc(e.n)}${rp?'</s>':''}</li>`)}</ul></div></div>
  ${IIMP.skp.length?`<div class="warnc">ملاحظات: ${IIMP.skp.map(esc).join('، ')}</div>`:''}
  <p class="hint">السعر في الملف شامل الضريبة. الخانة الفاضية مش بتمسح القيمة الموجودة.${rp?' المسح بيشيل الصنف من القايمة بس، والفواتير والجرد القديم مش بيتغيّروا.':''}</p>
  <div class="fm">${btn('iimpOk','✔ اعتماد الرفع')} ${btn('iimpNo','إلغاء')}</div></div>`}
-function iimpApply(){const bs=IIMP.all?S.branches:[br],b0=br;let tot={a:0,u:0,d:0};
- bs.forEach(b=>{br=b;const P=iimpPlan();if(IIMP.mode==='rep'){const ids=new Set(P.out.map(e=>e.id));S.bi[b]=IT(b).filter(e=>!ids.has(e.id));tot.d+=ids.size}
+function iimpApply(){const bs=[br],b0=br;let tot={a:0,u:0,d:0};
+ bs.forEach(b=>{br=b;const P=iimpPlan();if(IIMP.mode==='rep'){const ids=new Set(P.out.map(e=>e.id));setIT(IT(b).filter(e=>!ids.has(e.id)));tot.d+=ids.size}
   P.upd.forEach(({e,r})=>{['t','u','p','mn'].forEach(k=>{if(r[k]!==''&&r[k]!==undefined)e[k]=r[k]});if(r.al.length)e.al=r.al});
   P.add.forEach(r=>IT(b).push({id:'i'+uid(),n:r.n,t:r.t||'wh',u:r.u||'وحدة',p:r.p===''?0:r.p,mn:r.mn===''?'':r.mn,al:r.al}));tot.a+=P.add.length;tot.u+=P.upd.length});
- br=b0;save();msg=`✔ اترفعت بيانات الأصناف${bs.length>1?' لكل الفروع':''}: ${tot.a} اتضاف · ${tot.u} اتحدّث${tot.d?` · ${tot.d} اتشال`:''}. دوس 💾 حفظ.`;IIMP=null}
+ br=b0;save();msg=`✔ اترفعت بيانات الأصناف (مشتركة لكل الفروع): ${tot.a} اتضاف · ${tot.u} اتحدّث${tot.d?` · ${tot.d} اتشال`:''}. دوس 💾 حفظ.`;IIMP=null}
 function xlEmpAll(){const bs=br===ALL?S.branches:[br],R=[['الفرع',...EIH]];bs.forEach(b=>EMPS().filter(e=>e.b===b&&!e.dr).forEach(e=>R.push([b,e.n||'',e.t||'',has(e.h)&&e.h!==''?+e.h:'',has(e.bs)&&e.bs!==''?+e.bs:'',e.sd||'',num(e.lt)||''])));
  return xlm('الموظفين - '+(br===ALL?'كل الفروع':br),[['الموظفين',R],...(bs.length>1?bs.map(b=>[b.slice(0,28),R.filter((r,i)=>i===0||r[0]===b)]):[])],true)}
 function xlEmpTpl(b){const L=EMPS().filter(e=>e.b===b&&!e.dr);const R=[EIH].concat(L.length?L.map(e=>[e.n||'',e.t||'',has(e.h)&&e.h!==''?+e.h:'',has(e.bs)&&e.bs!==''?+e.bs:'',e.sd||'',num(e.lt)||'']):[['مثال: محمد أحمد','كاشير',8,3000,'2026-02-01',0]]);return xlm('موظفين '+b,[['الموظفين',R]],true)}
@@ -2095,9 +2097,9 @@ async function act(s){
  else if(a==='addz')M.xo.push({n:'',a:0,k:x==='i'?'i':'e'});else if(a==='delz')M.xo.splice(+x,1);
  else if(a==='addUnit'){const n=$('#ni_u2').value.trim();if(!n){msg='اكتب اسم الوحدة الجديدة أولاً.';return render()}addUnitName(n);UNSEL=n;msg='أُضيفت الوحدة «'+n+'» إلى القائمة.'}
  else if(a==='addItem'){const n=$('#ni_n').value.trim();if(!n){msg='اكتب اسم الصنف أولاً.';return render()}addUnitName($('#ni_u2').value);UNSEL='';IT(br).push({id:'i'+uid(),n,u:($('#ni_u2').value.trim()||$('#ni_u').value||'وحدة'),p:num($('#ni_p').value),t:$('#ni_t').value})}
- else if(a==='delItem')S.bi[br]=IT(br).filter(i=>i.id!==x);
+ else if(a==='delItem')setIT(IT(br).filter(i=>i.id!==x));
  else if(a==='showAdd'){showAdd=true;render();const i=$('#nb');if(i)i.focus();return}
- else if(a==='okBr'){const n=$('#nb').value.trim();showAdd=false;if(SBON){if(n&&!S.branches.includes(n)){try{await DB.addBranch(n);await doRefresh(true);br=n}catch(e){msg='تعذّرت إضافة الفرع: '+(e.message||e)}}render();return}if(n&&!S.branches.includes(n)){S.branches.push(n);S.bi[n]=[];br=n}}
+ else if(a==='okBr'){const n=$('#nb').value.trim();showAdd=false;if(SBON){if(n&&!S.branches.includes(n)){try{await DB.addBranch(n);await doRefresh(true);br=n}catch(e){msg='تعذّرت إضافة الفرع: '+(e.message||e)}}render();return}if(n&&!S.branches.includes(n)){S.branches.push(n);S.bi[n]=IT(S.branches[0]);br=n}}
  else if(a==='seed'){seed();br=S.branches[0];ana=null;draft=null;dq=[]}
  else if(a==='clear'){S={company:S.company,cur:S.cur,branches:['الفرع الأول'],bi:{'الفرع الأول':[]},mo:{}};br='الفرع الأول';ana=null;draft=null;dq=[]}
  else if(a==='view'||a==='viewP'){const v=a==='view'?M.inv[+x]:M.pur[+x];try{const f=await FS.get(v.f);if(f){const l=document.createElement('a');l.href=URL.createObjectURL(f);l.target='_blank';l.rel='noopener';document.body.appendChild(l);l.click();l.remove()}}catch(e){msg='تعذّر فتح الملف.';render()}return}
@@ -2313,7 +2315,7 @@ const DBR={
  async empHome(){return this.q(this.c.rpc('emp_home'))},
  async reqAdv(o){return this.q(this.c.rpc('request_advance',o))},
  async saveMonth(b,y,m,d,v){return this.q(this.c.rpc('save_month',{p_branch:b,p_y:y,p_m:m,p_data:d,p_ver:v}))},
- async saveItems(b,d,v){return this.q(this.c.rpc('save_items',{p_branch:b,p_items:d,p_ver:v}))},
+ async saveItems(b,d,v){return this.q(this.c.rpc('save_items',{p_branch:b,p_items:d,p_ver:v}))},  async saveItemsAll(d,v){return this.q(this.c.rpc('save_items_all',{p_items:d,p_ver:v}))},
  async getMonth(b,y,m){const r=await this.q(this.c.from('month_data').select('data,version').eq('branch_id',b).eq('y',y).eq('m',m).maybeSingle());return r},
  async getItems(b){return this.q(this.c.from('branch_items').select('items,version').eq('branch_id',b).maybeSingle())},
  async setSetting(k,v){if(DEMO)return;await this.q(this.c.from('settings').upsert({key:k,value:v}))},
@@ -2338,7 +2340,7 @@ function hydrate(r){
  DIRTY=false;EDEL=[];
  if(Array.isArray(r.em)){S.empT=true;S.empAp=!r.em.length||('approved' in r.em[0]);S.emp=r.em.map(x=>({id:x.id,n:x.name||'',t:x.title||'',h:x.hours??'',bs:x.basic??'',b:BNAME[x.branch_id]||'',s:x.start_ym||'',e:x.end_ym||'',sd:x.start_date||'',lt:x.leave_taken??'',ap:x.approved||null,dr:!!x.del_req,code:x.code||'',uid:x.user_id||'',tr:Array.isArray(x.transfers)?x.transfers:[]}));S.empTr=!r.em.length||('transfers' in r.em[0])}
  S.rq=Array.isArray(r.rq)?r.rq:[];S.ea=Array.isArray(r.ea)?r.ea:[];SNAPE=JSON.stringify(S.emp||[]);
- r.it.forEach(x=>{const n=BNAME[x.branch_id];if(!n)return;S.bi[n]=x.items||[];VER['i|'+x.branch_id]=x.version;SNAP['i|'+x.branch_id]=JSON.stringify(S.bi[n])});
+ {let best=null;r.it.forEach(x=>{if(!BNAME[x.branch_id])return;if(!best||x.version>best.version||(x.version===best.version&&(x.items||[]).length>(best.items||[]).length))best=x});unifyIT(best?(best.items||[]):[]);VER.items=best?best.version:0;SNAP.items=JSON.stringify(IT(S.branches[0]))}
  r.mo.forEach(x=>{const n=BNAME[x.branch_id];if(!n)return;const k=`${n}|${x.y}|${x.m}`;S.mo[k]=x.data;mo(n,x.y,x.m);VER[k]=x.version;SNAP[k]=JSON.stringify(S.mo[k])});
  RO=ME.role==='owner';
  if(ME.role==='manager'||(br!==ALL&&!S.branches.includes(br))||(br===ALL&&!S.branches.length))br=S.branches[0];
@@ -2384,7 +2386,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v72',at:'2026-12-21T20:53:35Z'};let NEWV=null;
+const APPV={v:'v73',at:'2026-12-21T21:01:06Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
@@ -2421,14 +2423,14 @@ async function saveAll(){
 function undoAll(){
  if(!DIRTY||!confirm('ترجّع كل التعديلات اللي ماتحفظتش لآخر حفظ؟'))return;
  for(const k of Object.keys(S.mo)){if(SNAP[k]!==undefined)S.mo[k]=JSON.parse(SNAP[k]);else delete S.mo[k]}
- for(const b of S.branches){const id=BID[b],ik='i|'+id;if(SNAP[ik]!==undefined)S.bi[b]=JSON.parse(SNAP[ik]);else S.bi[b]=[]}
+ setIT(SNAP.items!==undefined?JSON.parse(SNAP.items):[]);
  if(SNAPE!==null)S.emp=JSON.parse(SNAPE);EDEL=[];editEmp=null;accFor=null;draft=null;
  DIRTY=false;msg='↩ رجعت لآخر حفظ.';render();
 }
 function updSync(){const e=document.getElementById('syncst');if(e)e.textContent=syncMsg}
 async function conflictReload(b,k){
  const id=BID[b];
- if(k==='items'){const r=await DB.getItems(id);if(r){S.bi[b]=r.items||[];VER['i|'+id]=r.version;SNAP['i|'+id]=JSON.stringify(S.bi[b])}}
+ if(k==='items'){const r=await DB.getItems(id);if(r){setIT(r.items||[]);VER.items=r.version;SNAP.items=JSON.stringify(IT(b))}}
  else{const[,y,m]=k.split('|');const r=await DB.getMonth(id,+y,+m);if(r){S.mo[k]=r.data;mo(b,+y,+m);VER[k]=r.version;SNAP[k]=JSON.stringify(S.mo[k])}else{delete S.mo[k];delete VER[k];delete SNAP[k]}}
  msg='⚠ عدّل مستخدم آخر هذه البيانات أثناء عملك، فحُدّثت لآخر نسخة. راجع آخر إدخال لك وأعده إن لزم.';syncMsg='⚠ تعارض';render();
 }
@@ -2437,12 +2439,11 @@ async function syncNow(){
  if(syncing){again=true;return}
  syncing=true;clearTimeout(syncT);let conf=false;
  try{
-  for(const b of S.branches){const id=BID[b];if(!id)continue;
-   const ik='i|'+id,js=JSON.stringify(IT(b));
-   if(SNAP[ik]!==js&&!(SNAP[ik]===undefined&&js==='[]')){
-    const v=await DB.saveItems(id,JSON.parse(js),VER[ik]||0);
-    if(v===null||v===undefined){conf=true;await conflictReload(b,'items');continue}
-    VER[ik]=v;SNAP[ik]=js}
+  if(S.branches.length){const js=JSON.stringify(IT(S.branches[0]));
+   if(SNAP.items!==js&&!(SNAP.items===undefined&&js==='[]')){
+    const v=await DB.saveItemsAll(JSON.parse(js),VER.items||0);
+    if(v===null||v===undefined){conf=true;await conflictReload(S.branches[0],'items')}
+    else{VER.items=v;SNAP.items=js}}
   }
   for(const k of Object.keys(S.mo)){const[b,y,m]=k.split('|'),id=BID[b];if(!id)continue;const js=JSON.stringify(S.mo[k]);
    if(SNAP[k]===js)continue;
