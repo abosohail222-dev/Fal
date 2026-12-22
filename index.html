@@ -267,6 +267,24 @@ button:active,.btn:active{transform:translateY(1px) scale(.98)}
 .top .tab::before{width:12px;height:12px}
 .homebig,.tab.homeb{background:linear-gradient(135deg,#ffd166,#f5b13d)!important;color:#4a3200!important;border:2px solid #fff!important;font-size:1.15rem!important;box-shadow:0 3px 10px rgba(0,0,0,.18)!important}
 .side .homebig{font-size:1.1rem!important;padding:10px 14px!important}
+
+/* ===== الجرد ===== */
+.stkt .wt{font-size:1.1rem}
+.stkt .wt td,.stkt .wt th{padding:10px 10px}
+.stkt .wt input{font-size:1.05rem;min-width:110px;padding:7px 8px}
+.stkt .wt td.inm b{font-size:1.1rem}
+.stkt .scroll{max-height:calc(100vh - 140px)!important}
+.stkt tr.gr td{font-size:1.2rem;font-weight:800;color:#fff;padding:12px 14px!important;text-align:start;border-top:6px solid #fff}
+.stkt tr.gr td small{font-weight:600;color:#fff!important;opacity:.85;display:inline;margin-inline-start:6px}
+.stkt tr.gr-bean td{background:#7b4a2a}
+.stkt tr.gr-wh td{background:#2f6f8f}
+.stkt tr.gr-kit td{background:#c0631a}
+.stkt tr.ty-bean td{background:#fbf3ec}
+.stkt tr.ty-wh td{background:#eef6fa}
+.stkt tr.ty-kit td{background:#fdf1e6}
+.stkt tr.ty-bean td:first-child{border-inline-start:6px solid #7b4a2a}
+.stkt tr.ty-wh td:first-child{border-inline-start:6px solid #2f6f8f}
+.stkt tr.ty-kit td:first-child{border-inline-start:6px solid #c0631a}
 </style>
 </head>
 <body>
@@ -1051,11 +1069,11 @@ const XV=v=>`<small class="xv">بدون ضريبة: ${money(v/1.15)}</small>`;
 function pgStk(){
  if(br===ALL)return ph('✅ الجرد')+needBr();
  let tv=0,to=0,tp=0,tc=0;
- const g=t=>{const a=IT(br).filter(i=>i.t===t);return`<tr class="gr"><td colspan="9">${TYP[t][1]} ${TYP[t][0]}</td></tr>`+a.map(it=>{const s=srow(br,yr,mi,it),ov=s.o*s.P,cv=s.c===undefined?null:s.c*s.P;to+=ov;tp+=s.pv;if(s.v!==null){tv+=s.v;tc+=cv}return`<tr><td class="inm"><b>${esc(it.n)}</b><small>${esc(it.u)}</small></td><td>${IN(`s:${it.id}:o`,s.o)}</td><td>${V(money(ov))}</td><td>${V(fq(s.p))}</td><td>${V(money(s.pv))}</td><td>${IN(`s:${it.id}:c`,s.c)}</td><td>${V(cv===null?'—':money(cv))}</td><td>${V(s.q===null?'—':fq(s.q))}</td><td>${V(s.v===null?'—':money(s.v))}</td></tr>`}).join('')};
+ const g=t=>{const a=IT(br).filter(i=>i.t===t);return`<tr class="gr gr-${t}"><td colspan="9">${TYP[t][1]} ${TYP[t][0]} <small>(${a.length} صنف)</small></td></tr>`+a.map(it=>{const s=srow(br,yr,mi,it),ov=s.o*s.P,cv=s.c===undefined?null:s.c*s.P;to+=ov;tp+=s.pv;if(s.v!==null){tv+=s.v;tc+=cv}return`<tr class="ty-${t}"><td class="inm"><b>${esc(it.n)}</b><small>${esc(it.u)}</small></td><td>${IN(`s:${it.id}:o`,s.o)}</td><td>${V(money(ov))}</td><td>${V(fq(s.p))}</td><td>${V(money(s.pv))}</td><td>${IN(`s:${it.id}:c`,s.c)}</td><td>${V(cv===null?'—':money(cv))}</td><td>${V(s.q===null?'—':fq(s.q))}</td><td>${V(s.v===null?'—':money(s.v))}</td></tr>`}).join('')};
  const rows=g('bean')+g('wh');
  const head=TH('الصنف')+TH('الكمية أول المدة','a')+TH('القيمة أول المدة','a')+TH('المشتريات (الكمية)','b')+TH('قيمة المشتريات','b')+TH('الكمية آخر المدة (الجرد)','c')+TH('القيمة آخر المدة','c')+TH('كمية الاستهلاك','d')+TH('قيمة الاستهلاك','e');
  const foot=`<tfoot><tr><td>الإجمالي</td><td></td><td>${V(money(to))}${XV(to)}</td><td></td><td>${V(money(tp))}${XV(tp)}</td><td></td><td>${V(money(tc))}${XV(tc)}</td><td></td><td>${V(money(tv))}${XV(tv)}</td></tr><tr><td colspan="4">إجمالي قيمة المشتريات</td><td>${VS(money(tp))}</td><td colspan="3">إجمالي قيمة الاستهلاك (قبل الهالك)</td><td>${VS(money(tv))}${XV(tv)}</td></tr><tr><td colspan="9" class="hint">القيم شاملة الضريبة زي الفواتير، وتحت كل إجمالي قيمته بدون الضريبة (÷ 1.15). قيد تكلفة المبيعات بيترحّل بدون الضريبة.</td></tr></tfoot>`;
- return ph(`✅ الجرد: ${AR[mi]} ${yr}`,btn('xlStk','⬇ Excel')+' ')+`<div class="card"><p class="hint">الجرد للبن وأصناف المستودع فقط. منتجات المطبخ بلا جرد: تُحتسب من فواتيرها كتكلفة بعد خصم هالكها. الكمية أول المدة تُدخل يدوياً أول مرة ثم تأتي تلقائياً من جرد الشهر السابق. المشتريات (الكمية وقيمتها) من صفحة المخزون. الكمية آخر المدة هي جرد آخر الشهر. كمية الاستهلاك = أول المدة + المشتريات − آخر المدة. القيم = الكمية × سعر الشهر (وقيمة المشتريات من الفواتير نفسها). إجمالي قيمة الاستهلاك يحسب الأصناف التي أُدخل جردها فقط. الهدر بيتسجل من تبويب «🗑 الهدر» بالصنف والكمية، وبيظهر بند لوحده في قائمة الدخل (وبيتخصم من تكلفة المبيعات).</p>${TB(head,rows,foot)}${itemForm()}</div>`;
+ return ph(`✅ الجرد: ${AR[mi]} ${yr}`,btn('xlStk','⬇ Excel')+' ')+`<div class="card"><p class="hint">الجرد للبن وأصناف المستودع فقط. منتجات المطبخ بلا جرد: تُحتسب من فواتيرها كتكلفة بعد خصم هالكها. الكمية أول المدة تُدخل يدوياً أول مرة ثم تأتي تلقائياً من جرد الشهر السابق. المشتريات (الكمية وقيمتها) من صفحة المخزون. الكمية آخر المدة هي جرد آخر الشهر. كمية الاستهلاك = أول المدة + المشتريات − آخر المدة. القيم = الكمية × سعر الشهر (وقيمة المشتريات من الفواتير نفسها). إجمالي قيمة الاستهلاك يحسب الأصناف التي أُدخل جردها فقط. الهدر بيتسجل من تبويب «🗑 الهدر» بالصنف والكمية، وبيظهر بند لوحده في قائمة الدخل (وبيتخصم من تكلفة المبيعات).</p><div class="stkt">${TB(head,rows,foot)}</div>${itemForm()}</div>`;
 }
 function lines(k,arr,title,c){return`<div class="card"><h3>${title} ${btn('add'+k,'＋ إضافة بند')}</h3>${TB(TH('البند')+TH('المبلغ',c)+TH(''),arr.map((x,i)=>`<tr><td>${IN(`${k}:${i}:n`,x.n,'text')}</td><td>${IN(`${k}:${i}:a`,x.a)}</td><td><button class="del" data-act="del${k}:${i}">🗑</button></td></tr>`).join('')||'<tr><td colspan="3">لا توجد بنود.</td></tr>',`<tfoot><tr><td>الإجمالي</td><td>${V(money(arr.reduce((a,x)=>a+num(x.a),0)))}</td><td></td></tr></tfoot>`)}</div>`}
 function pgMan(){
@@ -2386,7 +2404,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v74',at:'2026-12-22T10:35:23Z'};let NEWV=null;
+const APPV={v:'v75',at:'2026-12-22T10:36:34Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
