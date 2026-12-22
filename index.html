@@ -294,7 +294,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>{v=parseFloat(v);return isNaN(v)?0:v};
 const has=v=>v!==undefined&&v!==null&&v!==''&&!isNaN(+v);
-const fmt=n=>Math.round(n).toLocaleString('en-US'),money=n=>(n<0?'−':'')+fmt(Math.abs(n))+' '+S.cur;
+const fmt=n=>fmt2(n),fmt2=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),money=n=>(n<0?'−':'')+fmt2(Math.abs(n))+' '+S.cur;
 const fq=n=>(+(+n).toFixed(2)).toLocaleString('en-US'),pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
 const kf=n=>Math.abs(n)>=1000?(n/1000).toFixed(1)+'k':fmt(n);
 const V=(t,c)=>`<b${c?` class="${c}"`:''} data-c="${++_c}">${t}</b>`;
@@ -1439,10 +1439,10 @@ function parseItemXL(wb){const nz=v=>norm(String(v)).replace(/\s+/g,'');let A=nu
  if(!rows.length)throw{message:'الملف مفيهوش أصناف.'};if(ct<0)skp.unshift('⚠ مش لاقي عمود «النوع» في الملف، فكل الأصناف هتتسجل «مستودع». سمّي العمود: النوع');return{rows,skp}}
 function iimpPlan(){if(!IIMP)return null;const cur=IT(br),used=new Set(),add=[],upd=[],same=[];
  IIMP.rows.forEach(r=>{const ex=cur.find(e=>!used.has(e.id)&&norm(e.n)===norm(r.n));if(!ex){add.push(r);return}used.add(ex.id);const ch=[];[['t','النوع'],['u','الوحدة'],['p','السعر'],['mn','الحد الأدنى']].forEach(([k,l])=>{const nw=r[k];if(nw===''||nw===undefined||String(ex[k]??'')===String(nw))return;ch.push({k,l,o:k==='t'?tyNm[ex[k]]:ex[k],nw:k==='t'?tyNm[nw]:nw})});if(r.al.length&&r.al.join('|')!==(ex.al||[]).join('|'))ch.push({k:'al',l:'اسم الفاتورة',o:(ex.al||[]).join('، '),nw:r.al.join('، ')});(ch.length?upd:same).push({e:ex,r,ch})});
- return{add,upd,same,out:cur.filter(e=>!used.has(e.id))}}
+ const ft=new Set(IIMP.rows.map(r=>r.t||'wh'));return{add,upd,same,out:cur.filter(e=>!used.has(e.id)&&ft.has(e.t||'wh')),ft}}
 function iimpUI(){const P=iimpPlan();if(!P)return'';const rp=IIMP.mode==='rep',li=(a,f)=>a.length?a.map(f).join(''):'<li class="hint">—</li>';
  return`<div class="card drafted" style="border:3px solid #0c8599"><h3>📥 معاينة رفع بيانات الأصناف — ${esc(br)} — ${esc(IIMP.fn)}</h3>
- <div class="fm"><label class="pick${rp?' on':''}"><input type="radio" name="iimpm" data-iimpm="rep"${rp?' checked':''}> 🔁 استبدال كل الأصناف بالملف</label><label class="pick${rp?'':' on'}"><input type="radio" name="iimpm" data-iimpm="upd"${rp?'':' checked'}> ➕ إضافة وتحديث بس</label><span class="hint">القائمة مشتركة بين كل الفروع.</span></div>
+ <div class="fm"><label class="pick${rp?' on':''}"><input type="radio" name="iimpm" data-iimpm="rep"${rp?' checked':''}> 🔁 استبدال أصناف (${[...P.ft].map(t=>tyNm[t]).join(' + ')}) بالملف — الأنواع التانية مش هتتلمس</label><label class="pick${rp?'':' on'}"><input type="radio" name="iimpm" data-iimpm="upd"${rp?'':' checked'}> ➕ إضافة وتحديث بس</label><span class="hint">القائمة مشتركة بين كل الفروع.</span></div>
  <div class="eimpg"><div><b style="color:#2b8a3e">🆕 هيتضافوا (${P.add.length})</b><ul>${li(P.add,r=>`<li>${esc(r.n)} · ${tyNm[r.t]||'⚠ من غير نوع (هيبقى مستودع)'}${r.p!==''?' · '+money(r.p):''}</li>`)}</ul></div>
  <div><b style="color:#e67700">✏️ هيتحدّثوا (${P.upd.length})</b><ul>${li(P.upd,x=>`<li>${esc(x.e.n)}: ${x.ch.map(c=>`${c.l} <s>${esc(String(c.o??'—'))}</s> ← <b>${esc(String(c.nw))}</b>`).join(' · ')}</li>`)}</ul>${P.same.length?`<small class="hint">${P.same.length} صنف زي ما هم.</small>`:''}</div>
  <div><b style="color:#c92a2a">${rp?'🗑 هيتمسحوا':'⚪ مش في الملف وهيفضلوا'} (${P.out.length})</b><ul>${li(P.out,e=>`<li>${rp?'<s>':''}${esc(e.n)}${rp?'</s>':''}</li>`)}</ul></div></div>
@@ -2386,7 +2386,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v73',at:'2026-12-21T21:01:06Z'};let NEWV=null;
+const APPV={v:'v74',at:'2026-12-22T10:35:23Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
