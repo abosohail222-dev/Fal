@@ -688,7 +688,7 @@ function pgBuy(){
  if(bt==='wrep')return head+wModeSw()+(WMODE==='mon'?pgWMon():pgWRep());
  if(bt==='rep')return head+pgBuyRep();
  if(bt==='ord')return head+pgOrd();
- if(bt==='it')return head+(IIMP&&isAdm()?iimpUI():'')+`<div class="card"><h3>🏷️ بيانات الأصناف — ${esc(br)} ${isAdm()&&!RO?`<span class="advsb">${btn('iimpT','⬇ نموذج Excel')} <label class="pick" style="cursor:pointer">⬆ رفع Excel<input type="file" accept=".xlsx,.xls,.csv" data-iimp="1" hidden></label></span>`:''}</h3><p class="hint">دي القايمة المرجعية لكل المخزون: بنود الفواتير والجرد والهدر والطلبيات بتختار منها. السعر شامل الضريبة زي الفاتورة، والسعر بدون الضريبة بيتحسب منه (÷ 1.15)، والترحيل بيبقى بدون الضريبة.</p><p class="hint">القيمة = قيمة فواتير الصنف في الشهر. سعر الشهر = متوسط تكلفة الوحدة شاملة الضريبة من الفواتير، وإلا آخر سعر فاتورة، وإلا السعر الأساسي.</p><div class="rqf sub">${['bean','wh','kit'].map(t=>`<button class="pick${ITY===t?' on':''}" data-act="ity:${t}">${TYP[t][1]} ${t==='bean'?'أصناف البن':TYP[t][0]} (${IT(br).filter(z=>z.t===t).length})</button>`).join('')}</div>${TB(TH('الصنف')+TH('السعر شامل الضريبة')+TH('سعر الشهر','e')+TH('كمية الفواتير','b')+TH('القيمة','e')+TH(''),g(ITY))}${itemForm()}</div>`;
+ if(bt==='it')return head+(IINV?iinvUI():'')+(IIMP&&!RO?iimpUI():'')+`<div class="card"><h3>🏷️ بيانات الأصناف — ${esc(br)} ${!RO?`<span class="advsb">${btn('iimpT','⬇ نموذج Excel')} <label class="pick" style="cursor:pointer">⬆ رفع Excel<input type="file" accept=".xlsx,.xls,.csv" data-iimp="1" hidden></label> <label class="pick" style="cursor:pointer">📄 رفع فاتورة لإضافة أصنافها<input type="file" accept=".pdf,image/*" data-iinv="1" hidden></label></span>`:''}</h3><p class="hint">دي القايمة المرجعية لكل المخزون: بنود الفواتير والجرد والهدر والطلبيات بتختار منها. السعر شامل الضريبة زي الفاتورة، والسعر بدون الضريبة بيتحسب منه (÷ 1.15)، والترحيل بيبقى بدون الضريبة.</p><p class="hint">القيمة = قيمة فواتير الصنف في الشهر. سعر الشهر = متوسط تكلفة الوحدة شاملة الضريبة من الفواتير، وإلا آخر سعر فاتورة، وإلا السعر الأساسي.</p><div class="rqf sub">${['bean','wh','kit'].map(t=>`<button class="pick${ITY===t?' on':''}" data-act="ity:${t}">${TYP[t][1]} ${t==='bean'?'أصناف البن':TYP[t][0]} (${IT(br).filter(z=>z.t===t).length})</button>`).join('')}</div>${TB(TH('الصنف')+TH('السعر شامل الضريبة')+TH('سعر الشهر','e')+TH('كمية الفواتير','b')+TH('القيمة','e')+TH(''),g(ITY))}${itemForm()}</div>`;
  const up=RO?'':`<div class="card wr" style="border-top:6px solid #c2255c"><h3>⬆ رفع فاتورة مخزون (تُقرأ ببنودها)</h3><div class="fm">${['bean','wh','kit'].map(t=>`<label class="pick">${TYP[t][1]} رفع فاتورة ${TYP[t][0]}<input type="file" accept="application/pdf,image/*" data-pur="${t}" multiple hidden></label> <label class="pick">📷 تصوير فاتورة ${TYP[t][0]}<input type="file" accept="image/*" capture="environment" data-pur="${t}" hidden></label>`).join(' ')} ${btn('zipPur','⬇ تنزيل مرفقات الشهر')}</div><p class="hint">الصور بتتحول لـ PDF تلقائي قبل الرفع، ولو اخترت كذا صورة لنفس الفاتورة بيتجمعوا في PDF واحد. الفاتورة تتقري، وبعدين تراجع البنود وتعتمدها فتتضاف للمخزون. ممكن ترفع أكتر من فاتورة في ملف واحد. فواتير منتجات المطبخ بتتقري ببنودها برضه عشان أصنافها تظهر في الهدر والتقارير، بس تكلفتها = إجمالي فواتير المطبخ − هدر المطبخ (من غير جرد). <button class="back" data-act="diag">🔍 فحص القراءة الآلية</button></p></div>`;
  return head+(DFV()?`<div class="card" style="padding:10px 16px"><b>الحساب الآلي في دفترة:</b> ${accTag('stock')}</div>`:'')+`${up}${KEYUI()}${draft?draftUI():''}<div class="card"><p class="hint">فواتير الشهر المعتمدة بتلاقيها في <button class="back" data-act="viewInvM">📊 تقارير المخزون ← فواتير المخزون</button></p></div>`;
 }
@@ -1975,6 +1975,8 @@ async function act(s){
  if(a0==='zIn'||a0==='zOut'||a0==='z0'){ZM=a0==='z0'?1:Math.min(1.6,Math.max(.5,+(ZM+(a0==='zIn'?.1:-.1)).toFixed(2)));applyZoom();return render()}
  if(a0==='hrT'){HROPEN=!(HROPEN||HRS.includes(pg));return render()}
  if(a0==='saveAll')return saveAll();
+ if(a0==='iinvNo'){IINV=null;render();return}
+ if(a0==='iinvOk'){if(!IINV||!IINV.rows)return;let c=0;IINV.rows.forEach(r=>{if(r.m||!r.on||!String(r.n).trim())return;if(mAny(r.n))return;IT(br).push({id:'i'+uid(),n:String(r.n).trim(),u:String(r.u||'وحدة').trim(),p:num(r.p),t:r.t||'wh'});c++});IINV=null;save();msg=`✔ اتضاف ${c} صنف لبيانات الأصناف (للفرعين).`;render();return}
  if(a0==='resetAll')return resetAll();
  if(a0==='resetGo'){RSTGO=true;return resetAll()}
  if(a0==='resetNo'){RSTQ=false;return render()}
@@ -2078,7 +2080,7 @@ async function act(s){
   msg=(d?`🗑 اتمسح ${d} سلفة.`:'')+(r?` اتبعت ${r} طلب حذف للمدير.`:'')+' دوس 💾 حفظ.';save();return render()}
  if(a==='advMap'){if(!isAdm()||RO)return;const[eid,acc]=x.split('|');advMapSet(eid,+acc);return render()}
  if((a==='advOk'||a==='advNo'||a==='advOkAll')&&pg==='adv'){if(!isAdm()||RO||isLocked())return;const M=mo(br,yr,mi);let n=0;if(a==='advOkAll'){for(let i=M.adv.length-1;i>=0;i--)if(M.adv[i].pd||M.adv[i].pdDel){advDecide(M,i,true);n++}msg=`✔ اتعتمد ${n} سلفة. دوس 💾 حفظ.`}else{const r=advDecide(M,+x,a==='advOk');msg={ok:'✔ اتعتمدت السلفة.',del:'✔ اتحذفت السلفة.',keep:'اترفض طلب الحذف.',rev:'↩ رجعت السلفة لبياناتها القديمة.',rej:'✖ اترفضت السلفة واتشالت.'}[r]||'';msg+=msg?' دوس 💾 حفظ.':''}save();return render()}
- if(/^iimp(T|Ok|No)$/.test(a)){if(!isAdm()||RO)return;if(a==='iimpT')return xlItemTpl();if(a==='iimpOk')iimpApply();if(a==='iimpNo')IIMP=null;return render()}
+ if(/^iimp(T|Ok|No)$/.test(a)){if(RO)return;if(a==='iimpT')return xlItemTpl();if(a==='iimpOk')iimpApply();if(a==='iimpNo')IIMP=null;return render()}
  if(a==='xlEmpAll'){if(!isAdm()||RO)return;return xlEmpAll()}
  if(/^eimp[TWN]|^eimpOk$|^eimpNo$/.test(a)){if(!isAdm()||RO)return;if(a==='eimpT')return xlEmpTpl(x);if(a==='eimpW')empWipe(x);if(a==='eimpOk')eimpApply();if(a==='eimpNo')EIMP=null;return render()}
  if(a==='editPurX'){const[y,m,id]=x.split('|');if(isLocked(br,+y,+m)||pgView()||RO)return;const P=mo(br,+y,+m).pur,k=P.findIndex(p=>p.id===id);if(k<0)return;yr=+y;mi=+m;return act('editPur:'+k)}
@@ -2259,7 +2261,9 @@ app.addEventListener('change',async e=>{
  if(i.dataset.advwin!==undefined){if(!isAdm()||RO)return;const f=i.dataset.advwin;S.advw=Object.assign({from:14,to:16},S.advw||{});S.advw[f]=Math.min(31,Math.max(1,Math.round(num(i.value))||1));if(S.advw.from>S.advw.to){msg='يوم البداية لازم يكون قبل يوم النهاية.';return render()}if(SBON&&!DEMO)DB.setSetting('adv_window',S.advw).then(()=>{msg='تم حفظ أيام الطلبات.';render()}).catch(e=>{msg='تعذّر الحفظ: '+((e&&e.message)||'');render()});else{save();render()}return}
  if(i.dataset.ctol!==undefined){if(!isAdm()||RO)return;S.ctol=i.value===''?'':num(i.value);if(SBON&&!DEMO)DB.setSetting('cost_tol',S.ctol).catch(e=>{msg='تعذّر الحفظ: '+((e&&e.message)||'');render()});else save();render();return}
  if(i.dataset.wday!==undefined){if(i.value&&inMonth(i.value,yr,mi))WDAY=i.value;else{msg='اختار يوم من نفس الشهر المفتوح.';WDAY=wDayDef()}render();return}
- if(i.dataset.iimp!==undefined){const f=i.files[0];i.value='';if(!f||!isAdm()||RO)return;try{if(!window.XLSX)throw{message:'تعذّر تحميل مكتبة Excel. تأكد من الاتصال.'};const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});IIMP=Object.assign({fn:f.name,mode:'rep',all:false},parseItemXL(wb));msg='راجع المعاينة ودوس «✔ اعتماد الرفع».'}catch(e){IIMP=null;msg='تعذّر قراءة الملف: '+((e&&e.message)||e)}render();setTimeout(()=>{const d=document.querySelector('.drafted');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
+ if(i.dataset.iinv!==undefined){const f=i.files[0];i.value='';if(f&&!RO)iinvRead(f);return}
+  if(i.dataset.iinvf!==undefined){const [k,f]=i.dataset.iinvf.split(':'),r=IINV&&IINV.rows&&IINV.rows[+k];if(r){if(f==='on')r.on=i.checked;else if(f==='p')r.p=num(i.value);else r[f]=i.value}render();return}
+  if(i.dataset.iimp!==undefined){const f=i.files[0];i.value='';if(!f||RO)return;try{if(!window.XLSX)throw{message:'تعذّر تحميل مكتبة Excel. تأكد من الاتصال.'};const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});IIMP=Object.assign({fn:f.name,mode:'rep',all:false},parseItemXL(wb));msg='راجع المعاينة ودوس «✔ اعتماد الرفع».'}catch(e){IIMP=null;msg='تعذّر قراءة الملف: '+((e&&e.message)||e)}render();setTimeout(()=>{const d=document.querySelector('.drafted');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
  if(i.dataset.iimpm!==undefined){if(IIMP){IIMP.mode=i.dataset.iimpm;render()}return}
  if(i.dataset.iimpall!==undefined){if(IIMP){IIMP.all=i.checked;render()}return}
  if(i.dataset.eimp!==undefined){const f=i.files[0],b=i.dataset.eimp;i.value='';if(!f||!isAdm()||RO)return;try{if(!window.XLSX)throw{message:'تعذّر تحميل مكتبة Excel. تأكد من الاتصال.'};const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:false});EIMP=Object.assign({b,fn:f.name,mode:'rep'},parseEmpXL(wb,b));msg='راجع المعاينة تحت ودوس «✔ اعتماد الرفع».'}catch(e){EIMP=null;msg='تعذّر قراءة الملف: '+((e&&e.message)||e)}render();setTimeout(()=>{const d=document.querySelector('.drafted');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
@@ -2404,7 +2408,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v75',at:'2026-12-22T10:36:34Z'};let NEWV=null;
+const APPV={v:'v76',at:'2026-12-24T21:49:35Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
@@ -2677,6 +2681,27 @@ draw();inp.focus()};
 document.addEventListener('mousedown',e=>{const s=e.target.closest&&e.target.closest('select.srch');if(s&&!s.disabled){e.preventDefault();open(s);return}if(box&&!box.contains(e.target))close()},true);
 document.addEventListener('keydown',e=>{const s=e.target;if(s&&s.matches&&s.matches('select.srch')&&!s.disabled&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'&&e.altKey)){e.preventDefault();open(s)}},true);
 addEventListener('scroll',e=>{if(box&&!box.contains(e.target))close()},true);addEventListener('resize',close)})();
+
+/* ===== إضافة أصناف من فاتورة ===== */
+let IINV=null;
+const mAny=n=>['bean','wh','kit'].map(t=>matchItem(n,t)).find(Boolean)||null;
+const guessT=n=>{const k=norm(n);return /بن|قهوه|قهوة|اسبريسو|coffee|bean|espresso/i.test(k)?'bean':/كرواسون|كيك|خبز|كوكيز|حلى|معجنات|ساندوتش|cake|croissant|bread/i.test(k)?'kit':'wh'};
+async function iinvRead(file){
+ IINV={fn:file.name,busy:1};render();
+ try{const R=await aiRead(file,'pur');const rows=[],seen=new Set();
+  (R.list||[]).forEach(inv=>{const rc=reconcile(inv);rc.lines.forEach(l=>{const k=norm(l.n);if(!l.n||k.length<2||seen.has(k))return;seen.add(k);const m=mAny(l.n);rows.push({n:l.n,u:l.u||'وحدة',p:l.q?+(l.a/l.q).toFixed(2):+(+l.a||0).toFixed(2),t:m?m.t:guessT(l.n),m:m?m.id:'',mn:m?m.n:'',on:!m})})});
+  if(!rows.length)throw{message:'ما لقيتش بنود في الفاتورة دي.'};IINV={fn:file.name,rows}}
+ catch(e){IINV={fn:file.name,err:(typeof errMsg==='function'?errMsg(e):'')||(e&&e.message)||'تعذّرت القراءة'}}
+ render()}
+function iinvUI(){const D=IINV;
+ if(D.busy)return`<div class="card drafted" style="border:3px solid #0c8599"><p>⏳ جارٍ قراءة الفاتورة <b>${esc(D.fn)}</b> لاستخراج الأصناف… <br><small class="step"></small></p>${btn('iinvNo','إلغاء')}</div>`;
+ if(D.err)return`<div class="card drafted" style="border:3px solid #c92a2a"><p>⚠ ${esc(D.err)}</p>${btn('iinvNo','إغلاق')}</div>`;
+ const nw=D.rows.filter(r=>!r.m),sel=nw.filter(r=>r.on).length;
+ const tr=D.rows.map((r,i)=>r.m?`<tr class="ty-${r.t}"><td></td><td>${esc(r.n)}</td><td colspan="3"><small>✔ موجود في القائمة باسم: <b>${esc(r.mn)}</b></small></td></tr>`:
+  `<tr class="ty-${r.t}"><td><input type="checkbox" data-iinvf="${i}:on"${r.on?' checked':''}></td><td><input type="text" data-iinvf="${i}:n" value="${esc(r.n)}" style="min-width:240px;text-align:start"></td><td><input type="text" data-iinvf="${i}:u" value="${esc(r.u)}" style="width:90px"></td><td><input type="number" step="any" data-iinvf="${i}:p" value="${r.p}" style="width:110px"></td><td><select data-iinvf="${i}:t" style="min-width:170px;width:auto">${['bean','wh','kit'].map(t=>`<option value="${t}"${r.t===t?' selected':''}>${TYP[t][1]} ${TYP[t][0]}</option>`).join('')}</select></td></tr>`).join('');
+ return`<div class="card drafted stkt" style="border:3px solid #0c8599"><h3>📄 أصناف من الفاتورة — ${esc(D.fn)}</h3><p class="hint">لقيت ${D.rows.length} بند: ${nw.length} جديد و${D.rows.length-nw.length} موجود. علّم على الجديد اللي عايز تضيفه، وصحّح الاسم أو الوحدة أو النوع لو محتاج. السعر شامل الضريبة للوحدة. الفاتورة نفسها <b>مش هتتسجل</b> في المخزون.</p>
+ ${TB(TH('إضافة')+TH('اسم الصنف')+TH('الوحدة')+TH('السعر شامل الضريبة')+TH('النوع'),tr,'')}
+ <div class="fm"><button class="pick" data-act="iinvOk"${sel?'':' disabled'}>✔ إضافة ${sel} صنف للقائمة</button> ${btn('iinvNo','إلغاء')}</div></div>`}
 </script>
 </body>
 </html>
