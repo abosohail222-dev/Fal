@@ -1610,6 +1610,7 @@ function aprRow(i,v){
  const urg=`<select data-b="v:${i}:urg">${URG.map(([k,n])=>`<option value="${k}"${(v.urg||'n')===k?' selected':''}>${n}</option>`).join('')}</select>`;
  let act='';
  if(!ro&&canReqE()&&st!=='approved'&&st!=='pending'&&st!=='chg'){
+  if(st==='query'&&r&&v.repAt!==(r.decided_at||'')){v.rep='';v.repAt=r.decided_at||''}
   const rep=st==='query'?`<input data-b="v:${i}:rep" value="${esc(v.rep||'')}" placeholder="ردّك على الاستيضاح…" class="eawhy${(v.rep||'').trim()?'':' need'}">`:'';
   const ms=miss.concat(st==='query'&&!(v.rep||'').trim()?['الرد على الاستيضاح']:[]);
   act=rep+btn('eaReq:'+i,st==='none'?'📤 إرسال للتعميد':'📤 إعادة الإرسال للتعميد')+(ms.length&&EAMISS===v.id?`<small class="eamiss">⚠ علشان يتبعت ناقص: ${ms.join('، ')}</small>`:'');
@@ -2424,7 +2425,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v80',at:'2026-12-30T18:42:58Z'};let NEWV=null;
+const APPV={v:'v81',at:'2026-12-30T18:53:20Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
