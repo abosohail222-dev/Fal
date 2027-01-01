@@ -403,7 +403,7 @@ function seed(){
    M.sal=[{n:'عمالة خارجية',a:Math.round(1500*sc)}];M.dep=Math.round(8000*sc);M.wb=Math.round(135*sc);M.wk=Math.round(250*sc)})});
 }
 function load(){try{const s=localStorage.getItem(LS);if(s){S=JSON.parse(s);if(S.items&&!S.bi){S.bi={};S.branches.forEach(b=>{S.bi[b]=S.items.map(i=>({...i}))});delete S.items}if(S.bi)unifyIT();return}}catch(e){}seed()}
-function save(){if(DEMO)return;if(SBON){if(!RO){DIRTY=true;updSave()}return}try{localStorage.setItem(LS,JSON.stringify(S,(k,v)=>k[0]==='_'?undefined:v))}catch(e){}}
+function save(){if(DEMO)return;if(SBON){if(!RO){DIRTY=true;updSave();if(window._attSave){window._attSave=0;clearTimeout(window._attT);window._attT=setTimeout(()=>{saveAll();msg=msg||'✔ المرفق اتحفظ مع الفاتورة.'},700)}}return}try{localStorage.setItem(LS,JSON.stringify(S,(k,v)=>k[0]==='_'?undefined:v))}catch(e){}}
 function price(b,y,m,it){
  for(let k=0;k<12;k++){let mm=m-k,yy=y;while(mm<0){mm+=12;yy--}const M=S.mo[`${b}|${yy}|${mm}`];if(!M||!M.pur)continue;let q=0,a=0;M.pur.forEach(v=>v.lines.forEach(l=>{if(l.i===it.id){q+=num(l.q);a+=num(l.a)}}));if(q>0&&a>0)return a/q}
  return it.p;
@@ -1975,7 +1975,7 @@ function reconcile(raw){
 const errMsg=e=>(({no_runtime:'الصفحة مفتوحة خارج Claude (رابط مباشر أو GitHub)، فلا تتوفر القراءة الآلية. افتحها من بطاقة النشر داخل محادثة Claude، أو أدخل مفتاح Claude API من إعداد القراءة الآلية.',no_input:'هذا الملف صورة ولا يسمح هذا العرض بإرسال الصور لـ Claude. أدخل مفتاح Claude API من إعداد القراءة الآلية أو أدخل البيانات يدوياً.',not_granted:'لم تسمح بقراءة الفواتير بواسطة Claude.',rate_limited:'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة.',invalid_json:'لم أستطع تفسير ردّ القراءة.',nopdf:'تعذّر تحميل قارئ PDF. تأكد من الاتصال بالإنترنت.',images_unavailable:'إرسال الصور غير مسموح في هذا العرض.',image_rejected:'تعذّر قبول صور الفاتورة (كبيرة أو غير مدعومة).',prompt_too_large:'الملف كبير جداً للقراءة دفعة واحدة.',refused:'رفض Claude قراءة هذا الملف.',empty_completion:'لم يرد Claude بأي نص، أعد المحاولة.',upstream_error:'خلل مؤقت في الاتصال بـ Claude، أعد المحاولة.',api_401:'مفتاح Claude API غير صحيح.',api_429:'تجاوزت حد الاستخدام لمفتاح API.',api_network:'تعذّر الاتصال بـ Claude API (إنترنت أو منع من المتصفح).'})[e&&e.code]||'تعذّرت قراءة الفاتورة.')+' [الرمز: '+((e&&e.code)||'-')+((e&&e.message)?' · '+String(e.message).slice(0,160):'')+']';
 /* ---------- الإجراءات ---------- */
 function advance(){draft=dq.length?dq.shift():null}
-async function saveSrc(src){if(!src||!src.f)return null;if(src.id)return src.id;try{const id='f'+uid();await FS.put(id,src.f);src.id=id}catch(e){src.id=null}return src.id}
+async function saveSrc(src){if(!src||!src.f)return null;if(src.id)return src.id;try{const id='f'+uid();await FS.put(id,src.f);src.id=id;window._attSave=1}catch(e){src.id=null}return src.id}
 async function act(s){
  const a0=s.split(':')[0];
  if(a0==='login')return doLogin();
@@ -2445,7 +2445,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v88',at:'2027-01-01T17:41:34Z'};let NEWV=null;
+const APPV={v:'v89',at:'2027-01-01T18:47:28Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
