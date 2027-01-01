@@ -1192,7 +1192,7 @@ function pgSal(){
   return`<div class="card" style="border-top:6px solid ${BCOL[k%6]}"><h3>${k+1}) رواتب ${esc(b)} — ${AR[mi]} ${yr} ${st}${lk?' <span class="acct no">🔒 الشهر مقفول</span>':''}</h3>${ed&&editEmp&&P.rows.some(r=>r.e.id===editEmp)?erowBox():''}${TB((ed?H.replace(TH('الاسم'),TH('الاسم')+TH('✏ / 🗑')):H)+(pfOn(b)?TH('مدفوع من','c'):''),rows,ft)}${pfOn(b)?pfCard(b):''}${adm&&!lk&&P.snap?'<p class="hint">المسير ده معتمد، فالتعديل والحذف مقفولين عليه. لو محتاج تعدّل، ألغِ الاعتماد الأول.</p>':''}${ed?`<div style="margin-top:6px">${btn('addEmp:'+b,'＋ إضافة موظف لـ '+esc(b))}</div>`:''}</div>`};
  const ext='';
  const epn=isAdm()?empPendN():0;
- return (isAdm()&&epn?`<div class="alert">⚠ فيه ${epn} تعديل من مسؤولي الفروع على بيانات الموظفين لسه ما اعتمدتوش. المسير لسه بالبيانات المعتمدة القديمة. <button class="btn" data-go="emp">🧑‍💼 راجع التعديلات</button> ${RO?'':btn('empOkAll','✔ اعتماد الكل وتحديث المسير')}</div>`:'')+ph(`👥 الرواتب: ${AR[mi]} ${yr}`,btn('xlSal','⬇ Excel')+' ')+top+(br===ALL||!B.includes(br)?B:[br]).map(sec).join('')+ext+(br===ALL||!B.includes(br)?brTotPay():'')+`<p class="hint" style="margin:-6px 8px 12px">الأجر اليومي = الأساسي ÷ 30، وأجر الساعة = اليومي ÷ ساعات العمل. الإضافي والغياب والمكافآت والخصومات من صفحة «الإضافي والخصومات»، والسلف بتتخصم تلقائياً من صفحة «سلف الموظفين». المسير المعتمد بيثبّت الرواتب الأساسية (وبيتعتمد لوحده لما تقفل الشهر).</p>`+(DFV()?(br===ALL||!B.includes(br)?B:[br]).map(b=>`<details class="card"><summary style="cursor:pointer;font-weight:800">🧾 القيود المقترحة — ${esc(b)}</summary>${jrnCard(payroll(b,yr,mi),calc1(b,yr,mi),b)}</details>`).join(''):'')+(adm?empCard():'');
+ return (isAdm()&&epn?`<div class="alert">⚠ فيه ${epn} تعديل من مسؤولي الفروع على بيانات الموظفين لسه ما اعتمدتوش. المسير لسه بالبيانات المعتمدة القديمة. <button class="btn" data-go="emp">🧑‍💼 راجع التعديلات</button> ${RO?'':btn('empOkAll','✔ اعتماد الكل وتحديث المسير')}</div>`:'')+ph(`👥 الرواتب: ${AR[mi]} ${yr}`,btn('xlSal','⬇ Excel')+' ')+top+(br!==ALL&&B.includes(br)&&B.length>1?`<p class="hint">معروض «${esc(br)}» بس. لعرض الفرعين مع بعض اختار «كل الفروع» من فوق.</p>`:'')+(br===ALL||!B.includes(br)?B:[br]).map(sec).join('')+ext+(br===ALL||!B.includes(br)?brTotPay():'')+`<p class="hint" style="margin:-6px 8px 12px">الأجر اليومي = الأساسي ÷ 30، وأجر الساعة = اليومي ÷ ساعات العمل. الإضافي والغياب والمكافآت والخصومات من صفحة «الإضافي والخصومات»، والسلف بتتخصم تلقائياً من صفحة «سلف الموظفين». المسير المعتمد بيثبّت الرواتب الأساسية (وبيتعتمد لوحده لما تقفل الشهر).</p>`+(DFV()?(br===ALL||!B.includes(br)?B:[br]).map(b=>`<details class="card"><summary style="cursor:pointer;font-weight:800">🧾 القيود المقترحة — ${esc(b)}</summary>${jrnCard(payroll(b,yr,mi),calc1(b,yr,mi),b)}</details>`).join(''):'')+(adm?empCard():'');
 }
 function extCard(n){
  const B=S.branches,adm=!RO,L=[];B.forEach(b=>{mo(b,yr,mi).sal.forEach((x,i)=>L.push({b,i,x}))});
@@ -2402,6 +2402,7 @@ function hydrate(r){
  S.bank=(r.bk&&r.bk.data)||{};VER.bank=r.bk?r.bk.version:0;SNAP.bank=JSON.stringify(S.bank);
  RO=ME.role==='owner';
  if(ME.role==='manager'||(br!==ALL&&!S.branches.includes(br))||(br===ALL&&!S.branches.length))br=S.branches[0];
+ if(ME.role==='owner'&&!window._ownInit&&S.branches.length>1){br=ALL;window._ownInit=1}
 }
 async function boot(){
  try{applyZoom()}catch(e){}
@@ -2444,7 +2445,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v87',at:'2026-12-31T15:54:46Z'};let NEWV=null;
+const APPV={v:'v88',at:'2027-01-01T17:41:34Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
