@@ -59,10 +59,14 @@ h2{margin:0 0 8px;font-size:1.3rem}h3{margin:0 0 10px;font-size:1.05rem}
 .wt input,.wt select,.fm input,.fm select{width:92px;padding:5px 7px;border:2px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);text-align:center}
 .wt input[type=text],.fm input[type=text]{width:130px}.wt input[type=date]{width:128px}
 .wt tfoot td,.gr td{background:var(--surface);font-weight:800}
+body:not([data-pg=home]) .scroll{max-height:calc(100vh / var(--zm,1) - 70px);overflow:auto;overscroll-behavior:contain}
+body:not([data-pg=home]) .wt thead th{position:sticky;top:0;z-index:3}
+body:not([data-pg=home]) .wt tfoot td{position:sticky;bottom:0;z-index:2;background:var(--surface)}
+@media print{.scroll{max-height:none!important;overflow:visible!important}}body.pss .scroll{max-height:none!important;overflow:visible!important}
 body[data-pg=sal] .wt table{font-size:.86rem}body[data-pg=sal] .wt th,body[data-pg=sal] .wt td{padding:5px 6px!important}
 body[data-pg=sal] .wt th:first-child,body[data-pg=sal] .wt td:first-child{width:34px!important;min-width:34px!important;max-width:40px!important;padding:4px 2px!important}
 body[data-pg=sal] .wt td.nm{white-space:nowrap}
-.pfc .pfl{display:flex;gap:4px;align-items:center;justify-content:flex-start;white-space:nowrap}.pfc .pfl+.pfl{margin-top:3px}.pfc select{min-width:130px;padding:3px 4px}.pfc small{color:#0b5394;font-weight:700}.pfadd{border:1px solid #9ec5e8;background:#eef6fa;color:#0b5394;border-radius:7px;padding:1px 7px;cursor:pointer;font-weight:800}
+.pfc .pfl{display:flex;gap:4px;align-items:center;justify-content:flex-start;white-space:nowrap}.pfc .pfl+.pfl{margin-top:3px}.pfc select{min-width:205px;padding:3px 6px}.pfc small{color:#0b5394;font-weight:700}.pfadd{border:1px solid #9ec5e8;background:#eef6fa;color:#0b5394;border-radius:7px;padding:1px 7px;cursor:pointer;font-weight:800}
 .stsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0 4px}.stsum .kp{border:1px solid var(--line,#e4e7ec);border-radius:12px;padding:10px 14px;background:var(--surface);text-align:start}.stsum .kp small{display:block;color:#667085;font-size:.8rem}.stsum .kp b{font-size:1.15rem}.stsum .kp.hl{border:2px solid #2f9e44;background:color-mix(in srgb,#2f9e44 7%,var(--surface))}.gr td{text-align:start!important}
 .neg{color:#c92a2a;font-weight:800}.pos{color:#087f5b;font-weight:800}
 .fm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
@@ -2025,6 +2029,7 @@ async function act(s){
  if(a0==='btxZip')return btxZip();
  if(a0==='xlSalSum')return xlSalSum();
  if(a0==='xlSsPrint'){document.body.classList.add('pss');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('pss'),500)},50);return}
+ if(a0==='xlSsPdf')return ssPdf();
  if(a0==='stkTpl')return stkTpl();
  if(a0==='wstTpl')return wstTpl();
  if(s.startsWith('itMv:')){const[,id,d]=s.split(':'),A=IT(br),i=A.findIndex(z=>z.id===id);if(i<0)return;const t=A[i].t;let j=i+(+d);while(j>=0&&j<A.length&&A[j].t!==t)j+=(+d);if(j<0||j>=A.length)return;[A[i],A[j]]=[A[j],A[i]];save();return render()}
@@ -2488,7 +2493,7 @@ async function doLogout(){
  try{await DB.logout()}catch(e){}
  DEMO=false;REAL=null;ME=null;S=null;USERS=null;AUD=null;draft=null;dq=[];pg='home';navInit=false;navLast='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};msg='';authErr='';render();
 }
-const APPV={v:'v97',at:'2027-01-02T15:58:18Z'};let NEWV=null;
+const APPV={v:'v98',at:'2027-01-02T16:08:29Z'};let NEWV=null;
 function agoTxt(iso){const t=Date.parse(iso);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return'الآن';if(m===1)return'منذ دقيقة';if(m===2)return'منذ دقيقتين';if(m<11)return`منذ ${m} دقائق`;if(m<60)return`منذ ${m} دقيقة`;const h=Math.round(m/60);if(h===1)return'منذ ساعة';if(h===2)return'منذ ساعتين';if(h<11)return`منذ ${h} ساعات`;if(h<24)return`منذ ${h} ساعة`;const d=Math.round(h/24);return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
 let VCHK=0,VBUSY=false;
 const verTxt=()=>VBUSY?'⏳ بيدوّر على تحديث…':NEWV?`🆕 نزل تحديث ${NEWV.v} (${agoTxt(NEWV.at)}) — دوس هنا`:(APPV.at.startsWith('__')?'🧩 نسخة تجريبية':`🧩 ${APPV.v} · آخر تحديث ${agoTxt(APPV.at)}`);
@@ -2855,7 +2860,7 @@ function pfCard(b){const T=pfTotals(b,yr,mi);if(!T)return'';const bt=BKS.reduce(
 /* ===== تثبيت عنوان الجدول لما الصفحة تتسكرول ===== */
 (()=>{let fx=null,raf=0;const PG=['emp','adv','ot','sal','buy'];
 const hide=()=>{if(fx)fx.style.display='none'};
-const upd=()=>{raf=0;if(!PG.includes(document.body.dataset.pg)){hide();return}
+const upd=()=>{raf=0;if(!document.body.dataset.pg||document.body.dataset.pg==='home'){hide();return}
  let best=null;document.querySelectorAll('main .scroll').forEach(sc=>{const th=sc.querySelector('table.wt>thead');if(!th)return;const sr=sc.getBoundingClientRect(),hr=th.getBoundingClientRect();if(sr.top<0&&sr.bottom>hr.height+30&&sr.width>0)best={sc,th,sr}});
  if(!best){hide();return}
  const{sc,th,sr}=best,tb=th.parentElement,tr=tb.getBoundingClientRect();
@@ -2949,7 +2954,24 @@ function pgSalSum(){const B=br===ALL||!S.branches.includes(br)?S.branches:[br];l
   return`<div class="card"><h3>👥 ${esc(b)} — ${AR[mi]} ${yr} ${P.snap?'<span class="tag">✔ معتمد</span>':'<span class="tag">⏳ مش معتمد</span>'}</h3>${R.length?TB(TH('م')+TH('اسم الموظف')+TH('الراتب الأساسي')+TH('الإضافي والمكافآت','b')+TH('الخصومات','d')+TH('السلف','d')+TH('صافي الراتب','e'),rows,`<tfoot><tr><td></td><td>إجمالي ${esc(b)} (${R.length} موظف)</td><td>${money(T.bs)}</td><td>${money(T.ot)}</td><td>${money(T.dd)}</td><td>${money(T.adv)}</td><td>${money(T.net)}</td></tr></tfoot>`):'<p class="hint">مفيش موظفين.</p>'}</div>`};
  const body=B.map(sec).join('');
  const tot=B.length>1?`<div class="card" style="border-top:6px solid #2b8a3e"><h3>💰 إجمالي الفرعين — ${AR[mi]} ${yr}</h3>${TB(TH('عدد الموظفين')+TH('الراتب الأساسي')+TH('الإضافي والمكافآت','b')+TH('الخصومات','d')+TH('السلف','d')+TH('صافي الرواتب','e'),`<tr><td>${GN}</td><td class="v">${money(GT.bs)}</td><td class="v pos">${money(GT.ot)}</td><td class="v neg">${money(GT.dd)}</td><td class="v neg">${money(GT.adv)}</td><td class="v"><b>${money(GT.net)}</b></td></tr>`,'')}</div>`:'';
- return ph(`📋 ملخص الرواتب: ${AR[mi]} ${yr}`,V(money(G),'pos')+' '+btn('xlSsPrint','🖨 طباعة / PDF')+' '+btn('xlSalSum','⬇ Excel')+' ')+`<p class="hint noprint">للطباعة أو الـ PDF: اختار «فرع جازان» أو «فرع نجران» من فوق لفرع لوحده، أو «كل الفروع» للفرعين مع بعض (كل فرع في صفحة لوحده وبعدهم الإجمالي).</p><div class="ssprint"><h2 class="sstitle">ملخص الرواتب — ${AR[mi]} ${yr}${B.length===1?' — '+esc(B[0]):''}<small>${esc(S.company||'Fal Plus')} · طُبع ${new Date().toLocaleDateString('en-GB')}</small></h2>`+body+tot+`</div>`}
+ return ph(`📋 ملخص الرواتب: ${AR[mi]} ${yr}`,V(money(G),'pos')+' '+btn('xlSsPdf','⬇ تنزيل PDF')+' '+btn('xlSsPrint','🖨 طباعة')+' '+btn('xlSalSum','⬇ Excel')+' ')+`<p class="hint noprint">للـ PDF أو الطباعة: اختار «فرع جازان» أو «فرع نجران» من فوق لفرع لوحده، أو «كل الفروع» للفرعين مع بعض (كل فرع في صفحة لوحده وبعدهم الإجمالي).</p><div class="ssprint"><h2 class="sstitle">ملخص الرواتب — ${AR[mi]} ${yr}${B.length===1?' — '+esc(B[0]):''}<small>${esc(S.company||'Fal Plus')} · طُبع ${new Date().toLocaleDateString('en-GB')}</small></h2>`+body+tot+`</div>`}
+async function ssPdf(){const B=br===ALL||!S.branches.includes(br)?S.branches:[br];toast('⏳ جارٍ تجهيز الـ PDF…',true);
+ const W=1240,H=1754,M=70,RH=40,F="'Tajawal','Cairo','Segoe UI',Tahoma,Arial,sans-serif",blobs=[],co=S.company||'Fal Plus',dt=new Date().toLocaleDateString('en-GB');
+ const cols=[['م',60],['اسم الموظف',330],['الراتب الأساسي',150],['الإضافي والمكافآت',150],['الخصومات',130],['السلف',130],['صافي الراتب',150]];const TW=cols.reduce((a,c)=>a+c[1],0),sx=(W-TW)/2;
+ const nf=v=>v?Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+ const page=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.direction='rtl';g.textBaseline='middle';return[c,g]};
+ const fin=c=>new Promise(r=>c.toBlob(b=>{blobs.push(b);r()},'image/jpeg',0.92));
+ const head=(g,t,sub)=>{g.fillStyle='#1d3b3b';g.font=`bold 38px ${F}`;g.textAlign='right';g.fillText(t,W-M,M+10);g.font=`22px ${F}`;g.fillStyle='#667085';g.fillText(sub,W-M,M+55);g.strokeStyle='#2a8c8a';g.lineWidth=3;g.beginPath();g.moveTo(M,M+80);g.lineTo(W-M,M+80);g.stroke();return M+110};
+ const row=(g,y,vals,o={})=>{let x=W-sx;if(o.bg){g.fillStyle=o.bg;g.fillRect(sx,y,TW,RH)}g.strokeStyle='#d0d5dd';g.lineWidth=1;g.strokeRect(sx,y,TW,RH);g.font=`${o.b?'bold ':''}${o.fs||20}px ${F}`;cols.forEach((c,k)=>{const w=c[1];g.fillStyle=o.fg||(k===6?'#1b5e20':'#101828');g.textAlign=k===1?'right':'center';g.fillText(String(vals[k]??''),k===1?x-10:x-w/2,y+RH/2+1,w-12);if(k<cols.length-1){g.beginPath();g.moveTo(x-w,y);g.lineTo(x-w,y+RH);g.stroke()}x-=w})};
+ const GT=[0,0,0,0,0];let GN=0;
+ for(const b of B){const P=payroll(b,yr,mi),R=P.rows.filter(r=>r.e),T=[0,0,0,0,0];const L=R.map((r,i)=>{const v=[r.bs,r.ov+r.oh+r.bon,r.ab+r.abh+r.oth+r.sh,r.adv,r.net];v.forEach((x,k)=>T[k]+=x);return[i+1,r.e.n||'',...v.map(nf)]});T.forEach((x,k)=>GT[k]+=x);GN+=R.length;
+  const per=Math.floor((H-M-200-RH*2)/RH);for(let p0=0;p0<Math.max(1,L.length);p0+=per){const[c,g]=page();let y=head(g,`ملخص الرواتب — ${b}`,`${AR[mi]} ${yr} · ${co} · ${P.snap?'معتمد':'غير معتمد'} · طُبع ${dt}`);
+   row(g,y,cols.map(x=>x[0]),{bg:'#2a8c8a',fg:'#fff',b:1});y+=RH;L.slice(p0,p0+per).forEach((v,i)=>{row(g,y,v,{bg:i%2?'#f7fafa':'#fff'});y+=RH});
+   if(p0+per>=L.length)row(g,y,['',`إجمالي ${b} (${R.length} موظف)`,...T.map(nf)],{bg:'#e6f4f4',b:1});await fin(c)}}
+ if(B.length>1){const[c,g]=page();let y=head(g,'ملخص الرواتب — إجمالي الفروع',`${AR[mi]} ${yr} · ${co} · طُبع ${dt}`);
+  B.forEach(b=>{const P=payroll(b,yr,mi),R=P.rows.filter(r=>r.e),t=[0,0,0,0,0];R.forEach(r=>{[r.bs,r.ov+r.oh+r.bon,r.ab+r.abh+r.oth+r.sh,r.adv,r.net].forEach((x,k)=>t[k]+=x)});if(b===B[0]){row(g,y,['','الفرع',...cols.slice(2).map(x=>x[0])],{bg:'#2a8c8a',fg:'#fff',b:1});y+=RH}row(g,y,['',`${b} (${R.length} موظف)`,...t.map(nf)]);y+=RH});
+  row(g,y,['',`الإجمالي (${GN} موظف)`,...GT.map(nf)],{bg:'#e6f4f4',b:1});await fin(c)}
+ const nm=`ملخص الرواتب ${AR[mi]} ${yr}${B.length===1?' - '+B[0]:''}.pdf`,f=await imgsToPdf(blobs,nm),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('✔ اتنزّل الـ PDF',true)}
 function xlSalSum(){const B=br===ALL||!S.branches.includes(br)?S.branches:[br];const R=[['الفرع','م','اسم الموظف','الراتب الأساسي','الإضافي والمكافآت','الخصومات','السلف','صافي الراتب']];const G=[0,0,0,0,0];B.forEach(b=>{const P=payroll(b,yr,mi),T=[0,0,0,0,0];P.rows.forEach((r,i)=>{const v=[r.bs,r.ov+r.oh+r.bon,r.ab+r.abh+r.oth+r.sh,r.adv,r.net];v.forEach((x,k)=>{T[k]+=x;G[k]+=x});R.push([b,i+1,r.e.n,...v.map(x=>+x.toFixed(2))])});R.push([b,'','إجمالي '+b,...T.map(x=>+x.toFixed(2))])});if(B.length>1)R.push(['','','إجمالي الفرعين',...G.map(x=>+x.toFixed(2))]);return xlm(`ملخص الرواتب - ${AR[mi]} ${yr}`,[['ملخص الرواتب',R]])}
 </script>
 </body>
